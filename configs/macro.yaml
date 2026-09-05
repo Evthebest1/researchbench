@@ -1,0 +1,29 @@
+# Macro: US inflation, YoY CPI (SPEC.md §2.2)
+dataset: macro
+source: fred
+series:
+  cpi: CPIAUCSL
+  unrate: UNRATE
+  fedfunds: FEDFUNDS
+  m2: M2SL
+  indpro: INDPRO
+  oil: DCOILWTICO
+start_date: "1990-01-01"
+raw_path: data/raw/macro.csv
+processed_path: data/processed/macro.csv
+
+# target = next month's YoY CPI inflation rate
+target:
+  name: cpi_yoy_next_month
+
+features:
+  - cpi_yoy_lag1
+  - cpi_yoy_lag3
+  - cpi_yoy_lag12
+  - unrate_lag1
+  - fedfunds_lag1
+  - m2_growth_lag1
+  - indpro_lag1
+  - oil_change_lag1
+  - month_sin
+  - month_cos

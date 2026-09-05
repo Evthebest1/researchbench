@@ -1,0 +1,29 @@
+# Finance: realized volatility of the S&P 500 (SPEC.md §2.1)
+dataset: finance
+source: yfinance
+tickers:
+  index: "^GSPC"
+  vol: "^VIX"
+start_date: "2005-01-01"
+raw_path: data/raw/finance.csv
+processed_path: data/processed/finance.csv
+
+# target[t] = std(log_returns[t+1 : t+5]) -- forward-looking, never the raw
+# price level (non-stationary, would make the naive baseline artificially
+# strong). See SPEC.md §2.1.
+target:
+  name: fwd_realized_vol_5d
+  horizon: 5
+
+features:
+  - ret_1
+  - ret_5
+  - ret_21
+  - realized_vol_5
+  - realized_vol_21
+  - realized_vol_63
+  - vix_level
+  - vix_change_1
+  - volume_rolling_21
+  - momentum_21
+  - drawdown_63

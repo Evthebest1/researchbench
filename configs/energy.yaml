@@ -1,0 +1,25 @@
+# Energy: electricity demand (SPEC.md §2.3)
+dataset: energy
+source: kaggle
+kaggle_dataset: "robikscube/hourly-energy-consumption"
+kaggle_file: "PJME_hourly.csv"
+raw_path: data/raw/energy.csv
+processed_path: data/processed/energy.csv
+
+# target = next-day total demand (MWh)
+target:
+  name: demand_next_day
+
+features:
+  - demand_lag1
+  - demand_lag7
+  - demand_rolling_avg7
+  - dow_mon
+  - dow_tue
+  - dow_wed
+  - dow_thu
+  - dow_fri
+  - dow_sat
+  - month_sin
+  - month_cos
+  - is_us_holiday
