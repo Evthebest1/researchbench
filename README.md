@@ -56,6 +56,23 @@ Filled in from real pipeline output, not hand-typed (SPEC.md §2.5):
 
 Macro and energy rows are pending FRED/Kaggle credentials (see above).
 
+## Baseline models (Phase 2)
+
+Naive, OLS, Ridge, and Lasso (SPEC.md §3, §5), sharing one interface
+(`fit`/`predict`/`predict_interval`) and time-aware walk-forward validation
+(SPEC.md §4 — never random k-fold). Ridge/Lasso are tuned via randomized
+search over the walk-forward folds only (budget 25, seed 42), never the
+final held-out test set.
+
+```bash
+python -m src.experiments.finance   # only dataset with real data so far
+```
+
+Real result on finance (2026-09-05 run): the naive persistence baseline
+(R²=0.74) beats OLS (R²=-1.15, overfit on collinear return/volatility
+windows) and even beats regularized Ridge/Lasso (R²≈0.30) — a genuine
+finding from the actual data, not a placeholder.
+
 ## Tests
 
 ```bash

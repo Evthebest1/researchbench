@@ -12,6 +12,10 @@ start_date: "1990-01-01"
 raw_path: data/raw/macro.csv
 processed_path: data/processed/macro.csv
 
+# Walk-forward validation (SPEC.md §4): multi-year increments given macro's
+# much lower monthly frequency and shorter total series.
+walk_forward_step_years: 5
+
 # target = next month's YoY CPI inflation rate
 target:
   name: cpi_yoy_next_month

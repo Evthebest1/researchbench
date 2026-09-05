@@ -8,6 +8,9 @@ start_date: "2005-01-01"
 raw_path: data/raw/finance.csv
 processed_path: data/processed/finance.csv
 
+# Walk-forward validation (SPEC.md §4): annual increments for daily data.
+walk_forward_step_years: 1
+
 # target[t] = std(log_returns[t+1 : t+5]) -- forward-looking, never the raw
 # price level (non-stationary, would make the naive baseline artificially
 # strong). See SPEC.md §2.1.

@@ -6,6 +6,9 @@ kaggle_file: "PJME_hourly.csv"
 raw_path: data/raw/energy.csv
 processed_path: data/processed/energy.csv
 
+# Walk-forward validation (SPEC.md §4): annual increments for daily data.
+walk_forward_step_years: 1
+
 # target = next-day total demand (MWh)
 target:
   name: demand_next_day

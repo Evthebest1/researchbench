@@ -13,6 +13,15 @@ Two judgment calls worth stating explicitly (spec leaves both unspecified):
    forecasting -- it's also the only way these features carry the
    information they're named for (whether the day/month *being predicted*
    is a weekend or holiday, not whether today is).
+3. Every dataset also carries a `_naive_ref` column: the target column
+   itself shifted by the naive baseline's lag (1 for finance/energy's
+   "tomorrow=today", 12 for macro's "same month last year"). Deriving it
+   from the target directly (rather than from a same-named feature) avoids
+   off-by-one errors from the forward-looking target construction, and
+   keeps the naive model's `fit(X, y)` interface identical to every other
+   model's (SPEC.md §3) without it needing special-cased access to the raw
+   series. It is intentionally excluded from each config's `features` list
+   -- only src/models/baseline.py should read it.
 """
 import numpy as np
 import pandas as pd
@@ -47,6 +56,7 @@ def build_finance_features(df: pd.DataFrame) -> pd.DataFrame:
     # 5 daily returns. rolling(5).std() ending at row t+5, shifted back by
     # 5, lands the value on row t.
     out["fwd_realized_vol_5d"] = log_ret.rolling(5).std().shift(-5)
+    out["_naive_ref"] = out["fwd_realized_vol_5d"].shift(1)
 
     return out.dropna()
 
@@ -72,6 +82,7 @@ def build_macro_features(df: pd.DataFrame) -> pd.DataFrame:
 
     # target = next month's YoY CPI inflation rate
     out["cpi_yoy_next_month"] = cpi_yoy.shift(-1)
+    out["_naive_ref"] = out["cpi_yoy_next_month"].shift(12)
 
     return out.dropna()
 
@@ -104,6 +115,7 @@ def build_energy_features(df: pd.DataFrame) -> pd.DataFrame:
     ).astype(int)
 
     out["demand_next_day"] = demand.shift(-1)
+    out["_naive_ref"] = out["demand_next_day"].shift(1)
 
     return out.dropna()
 
