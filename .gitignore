@@ -1,0 +1,44 @@
+# --- Secrets ---
+.env
+*.env
+!.env.example
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+venv/
+*.pt
+*.h5
+
+# --- Data (raw/processed can be large or API-fetched; keep the repo lightweight) ---
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# --- Results (keep the repo tracking your actual results/*.json — do NOT ignore these) ---
+# Everything under results/ is tracked on purpose, since it's the project's single source of truth.
+
+# --- Node / Next.js (web/) ---
+web/node_modules/
+web/.next/
+web/out/
+web/.vercel/
+
+# --- OS / editor cruft ---
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/settings.json
+
+# --- LaTeX build artifacts ---
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.bbl
+paper/*.blg
+paper/*.synctex.gz
