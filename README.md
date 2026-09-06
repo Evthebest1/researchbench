@@ -136,6 +136,21 @@ Real result on the 2026-09-06 run: naive beats every model on finance
 is skewed in opposite directions per dataset (finance intervals
 over-cover, macro under-covers badly), supporting H3.
 
+## Website (Phase 8)
+
+```bash
+cd web
+npm install
+npm run dev     # http://localhost:3000
+npm run build   # static export to web/out/, deployable to Vercel
+```
+
+Next.js (App Router) + TypeScript + Tailwind + Recharts, 13 pages, reading
+only `results/raw/*.json` at build time — no hand-typed numbers, including
+on the Findings page, where every H1–H5 verdict is computed live from the
+same records. `npm run build`/`dev` first copies the SHAP PNGs from
+`results/figures/` into `web/public/figures/` automatically.
+
 ## Tests
 
 ```bash
