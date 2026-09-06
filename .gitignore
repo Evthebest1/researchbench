@@ -27,6 +27,13 @@ web/node_modules/
 web/.next/
 web/out/
 web/.vercel/
+# copied at build time by web/scripts/copy-figures.js from results/figures/,
+# which is the tracked source of truth -- don't double-track the binaries.
+web/public/figures/*
+!web/public/figures/.gitkeep
+
+# --- Playwright MCP local test artifacts ---
+.playwright-mcp/
 
 # --- OS / editor cruft ---
 .DS_Store
