@@ -11,6 +11,17 @@ export default function ReproducibilityPage() {
       <h1 className="text-2xl font-semibold tracking-tight">Reproducibility</h1>
 
       <section className="card p-5 text-sm">
+        <h2 className="mb-2 text-xs uppercase tracking-wide text-[var(--ink-muted)]">How this was built</h2>
+        <p className="text-[var(--ink-secondary)]">
+          The data pipeline, models, and evaluation code were implemented using Claude Code, an AI coding agent,
+          under my direction: I set the research question and hypotheses, chose the datasets and models, decided
+          what to test for (calibration, significance, and robustness, not just accuracy), and reviewed, audited,
+          and interpreted every result myself. I take full responsibility for the methodology, the numbers, and
+          the conclusions throughout this site and the paper.
+        </p>
+      </section>
+
+      <section className="card p-5 text-sm">
         <dl className="space-y-3">
           <div>
             <dt className="text-xs uppercase tracking-wide text-[var(--ink-muted)]">Git commit of the reported run</dt>

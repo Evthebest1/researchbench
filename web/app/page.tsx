@@ -15,6 +15,14 @@ export default function HomePage() {
           How do statistical and machine-learning models compare in accuracy, uncertainty calibration, and
           robustness when forecasting time series across finance, macroeconomics, and energy?
         </p>
+        <p className="mt-3 max-w-2xl text-sm text-[var(--ink-muted)]">
+          Built with Claude Code under my direction: I set the research question, chose the datasets and models,
+          decided what to test for, and reviewed and interpreted every result myself.{" "}
+          <Link href="/reproducibility" className="underline">
+            More on how this was built
+          </Link>
+          .
+        </p>
       </section>
 
       <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
