@@ -151,6 +151,15 @@ on the Findings page, where every H1–H5 verdict is computed live from the
 same records. `npm run build`/`dev` first copies the SHAP PNGs from
 `results/figures/` into `web/public/figures/` automatically.
 
+## Paper (Phase 9)
+
+```bash
+cd paper
+tectonic researchbench.tex   # https://tectonic-typesetting.github.io -- self-contained, no TeX Live install needed
+```
+
+IEEE-style, `researchbench.tex` / `references.bib` / `researchbench.pdf`, built from the same `results/tables/` and `results/figures/` outputs as the website (figures are copied into `paper/figures/` since the paper is meant to stand alone). Every number is traceable to git commit `7857a7e`, the commit the tracked `results/raw/*.json` files were generated at (recorded in every JSON record's `git_commit` field) -- nothing in the paper is hand-typed.
+
 ## Tests
 
 ```bash

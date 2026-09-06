@@ -1,0 +1,341 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{hyperref}
+\usepackage{cite}
+
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{ResearchBench: A Comparative Study of Statistical and\\Machine-Learning Methods for Probabilistic Time-Series Forecasting}
+
+\author{
+\IEEEauthorblockN{Evan Budd}
+\IEEEauthorblockA{International Bachelor in Business, Data and AI\\Mines-PSL $\times$ Albert School\\Independent research project, 2026--2027}
+}
+
+\maketitle
+
+\begin{abstract}
+We compare seven forecasting models -- a persistence/seasonal-naive baseline, ordinary least squares, Ridge, Lasso, Random Forest, XGBoost, and a small feed-forward neural network -- across three domains with genuinely different data-generating processes: daily S\&P 500 realized volatility, monthly U.S. CPI inflation, and daily U.S. electricity demand. Using strictly time-aware, expanding-window walk-forward validation, we evaluate point accuracy (RMSE, MAE, R\textsuperscript{2}), prediction-interval calibration (80\%/95\% coverage), pairwise statistical significance (Diebold-Mariano), and robustness to five deliberate stressors: reduced training data, feature noise, missing data, training-target outliers, and out-of-sample distribution shift. The results push back on a common assumption: the naive or plain-linear baseline is the single best model by RMSE in every one of the three domains, and tree ensembles never win outright. Calibration and accuracy diverge sharply -- the worst-RMSE model on finance is also its best-calibrated one. Distribution shift degrades every model on finance (45--108\% RMSE increase) and macro (29--37\%), but on energy every model except naive actually improves under the shift split, so the common claim that flexible models degrade more than linear ones under shift does not hold uniformly. We report all five pre-registered hypotheses' verdicts against the specific numbers that justify them, and discuss why model sophistication is a poor proxy for accuracy at these data scales.
+\end{abstract}
+
+\section{Introduction}
+
+Forecasting under uncertainty is a core practical problem across finance, macroeconomics, and infrastructure operations~\cite{hyndman2018}, yet most applied comparisons of statistical and machine-learning (ML) forecasters are confined to a single domain, use random cross-validation that leaks future information into training folds, or report point accuracy without checking whether the reported uncertainty intervals are trustworthy. This project asks a more disciplined version of the question: \textit{how do statistical and ML models compare in predictive accuracy, uncertainty calibration, and robustness when forecasting time series across financial, macroeconomic, and energy domains}, using one shared evaluation protocol across all three.
+
+We fixed five hypotheses before running any experiment, so that the discussion in Section~VII reports verdicts rather than post-hoc narratives:
+
+\begin{itemize}
+\item \textbf{H1.} More flexible ML models (Random Forest, XGBoost) improve point-prediction accuracy over linear/statistical baselines, but the margin varies by domain.
+\item \textbf{H2.} Classical statistical models remain competitive on series with strong autocorrelation and few regime changes (expected: macro).
+\item \textbf{H3.} Predictive accuracy and interval calibration are not equivalent -- a model can win on RMSE and lose on calibration.
+\item \textbf{H4.} Under distribution shift, all models degrade, but ML models degrade more than linear ones because they fit more idiosyncratic structure in the training period.
+\item \textbf{H5.} Model performance rankings are not stable across domains -- the ``best'' model depends on the data-generating process, not just model sophistication.
+\end{itemize}
+
+All numbers reported below come from code that trains and evaluates these seven models end to end and writes one machine-readable JSON record per (dataset, model, experiment, seed) run; nothing here is hand-typed or invented.
+
+\section{Data}
+
+All three datasets are drawn from public, freely accessible sources and are described exactly as pulled -- no synthetic augmentation.
+
+\subsection{Finance -- realized volatility of the S\&P 500}
+Daily closing levels of the S\&P 500 (\texttt{\^{}GSPC}) and the CBOE VIX (\texttt{\^{}VIX}) via the \texttt{yfinance} package~\cite{yfinance}, 2005-04-05 to present -- a span that includes both the 2008 financial crisis and the 2020 COVID crash. The target is the forward-looking 5-day realized volatility, $\mathrm{target}_t = \mathrm{std}(\mathrm{log\_returns}_{t+1:t+5})$, deliberately not the raw price level, which is non-stationary and would make a naive baseline look artificially strong. Eleven features cover lagged returns, trailing realized volatility at three windows, VIX level and change, rolling volume, momentum, and drawdown.
+
+\subsection{Macroeconomics -- U.S. inflation (YoY CPI)}
+Monthly series from FRED~\cite{fred} (\texttt{CPIAUCSL}, \texttt{UNRATE}, \texttt{FEDFUNDS}, \texttt{M2SL}, \texttt{INDPRO}, \texttt{DCOILWTICO}), 1992-01 to 2026-08. The target is next-month year-over-year CPI inflation. Eleven features include CPI's own lags at 1, 3, and 12 months, lagged unemployment, fed funds rate, M2 growth, industrial production, oil-price change, and a cyclical (sine/cosine) month encoding. This is by far the smallest dataset (416 monthly observations vs. thousands of daily rows for the other two) -- a limitation discussed in Section~VIII.
+
+\subsection{Energy -- electricity demand}
+Daily total demand aggregated from the public PJM Hourly Energy Consumption dataset~\cite{pjm} (2002-01-08 to 2018-08-01; the EIA Open Data API~\cite{eia} is documented as a live-data alternative but is not the default source). The target is next-day total demand in MWh. Thirteen features cover demand at lag 1 and lag 7, a 7-day rolling average, one-hot day-of-week, cyclical month encoding, and a U.S.-holiday indicator. No weather series is joined, since no matching public weather data for the same balancing region and period could be obtained without a paid API -- a deliberate scope cut, not an oversight.
+
+\begin{table}[t]
+\centering
+\caption{Dataset summary}
+\label{tab:datasets}
+\begin{tabular}{lccccc}
+\toprule
+Dataset & Freq. & Period & $N$ & Feat. & Target \\
+\midrule
+Finance & Daily & 2005--2026 & 5385 & 11 & 5-day fwd. RV \\
+Macro & Monthly & 1992--2026 & 416 & 11 & Next-mo. YoY CPI \\
+Energy & Daily & 2002--2018 & 6050 & 13 & Next-day MWh \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Methodology}
+
+\subsection{Preprocessing}
+Cleaning is deliberately separated from feature engineering and applies per-dataset rules chosen for that source's real failure modes rather than generic defaults. Finance forward-fills trading-calendar mismatches between the index and VIX series for up to three sessions (rare, since both trade on the same exchange calendar) and drops any date still missing after that. Macro resamples FRED's mixed-frequency series (one daily, five monthly) to month-start using each month's last published value, then forward-fills months a given series has not yet published but others have -- never the reverse, so no future value is ever pulled backward. Energy sums PJM's hourly readings to daily totals and drops any day whose summed demand falls below half the dataset's median, rather than silently treating a handful of missing hours as zero demand.
+
+Two non-obvious feature-construction rules apply across all three datasets: calendar features (day-of-week, month, holiday flag) describe the date \textit{being forecast}, not the date of the feature row -- this carries zero leakage risk, since a forecast horizon's calendar identity is always known in advance, and it is the only convention under which these features carry the information their names promise. Second, the naive baseline reads a dedicated \texttt{\_naive\_ref} column derived directly from the target series (shifted by the naive lag: 1 day for finance/energy, 12 months for macro) rather than from a same-named engineered feature, so that it shares the exact \texttt{fit}/\texttt{predict} interface used by every other model without special-cased access to raw data; this column is excluded from every other model's feature list.
+
+\subsection{Time-aware validation}
+Random or shuffled $k$-fold cross-validation leaks future information into training folds for time series and was not used anywhere in this project. Instead, every dataset uses expanding-window walk-forward validation: the most recent 15--20\% of the timeline is reserved as a final test set touched exactly once; of the remainder, the first 50\% is the minimum initial training window, and the window is walked forward in annual increments (finance, energy) or multi-year increments (macro, given its much lower frequency). Table~\ref{tab:folds} reports the realized split for the primary (seed-42) run on each dataset; Fig.~\ref{fig:walkforward} illustrates the general scheme.
+
+\begin{table}[t]
+\centering
+\caption{Realized train/test split, primary run (seed 42)}
+\label{tab:folds}
+\begin{tabular}{lccc}
+\toprule
+Dataset & Train & Test & Holdout \\
+\midrule
+Finance & 2005-04 -- 2022-12 & 2023-01 -- 2026-08 & 17.5\% \\
+Macro & 1992-01 -- 2020-12 & 2021-01 -- 2026-08 & 16.4\% \\
+Energy & 2002-01 -- 2015-12 & 2016-01 -- 2018-08 & 15.7\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.85, every node/.style={font=\scriptsize}]
+  \foreach \i/\y in {0/0, 1/0.6, 2/1.2, 3/1.8} {
+    \draw[fill=blue!25] (0,\y) rectangle (2.4+\i*0.5,\y+0.4);
+    \draw[fill=orange!45] (2.4+\i*0.5,\y) rectangle (3.1+\i*0.5,\y+0.4);
+  }
+  \node at (1.2,2.35) {\textbf{Training window (expands)}};
+  \node[anchor=west] at (4.6,1.4) {\textbf{Validation step}};
+  \draw[->] (4.55,1.4) -- (3.5,1.4);
+  \draw[dashed] (4.6,-0.2) -- (4.6,2.4);
+  \node[anchor=west,align=left] at (4.65,-0.2) {\scriptsize final 15--20\%};
+  \node[anchor=west,align=left] at (4.65,-0.5) {\scriptsize held-out test};
+\end{tikzpicture}
+\caption{Expanding-window walk-forward validation: train (blue) grows by one annual (or multi-year, for macro) increment per step, validating on the next increment (orange), never touching the final reserved test window.}
+\label{fig:walkforward}
+\end{figure}
+
+A separate, deliberately chosen split is used only for the distribution-shift robustness experiment (Section~V-C): finance trains through 2019 and tests on 2020--2021 (the COVID shock); macro trains through 2020 and tests on 2021--2023 (the post-pandemic inflation surge, a real regime change, not synthetic); energy trains on its earliest $\sim$70\% and tests on 2014--2015, the clearest visible regime shift in the raw series.
+
+\subsection{Models}
+Table~\ref{tab:models} lists all seven models, sharing one \texttt{fit}/\texttt{predict}/\texttt{predict\_interval} interface. Naive is a persistence forecast (finance, energy: tomorrow $=$ today) or seasonal-naive (macro: same month last year) and is never skipped, since it is the benchmark every other model must beat to be worth using. The neural network -- \texttt{Dense(64)} $\to$ ReLU $\to$ \texttt{Dense(32)} $\to$ ReLU $\to$ output -- is deliberately kept small and framed as a check on whether flexibility beyond tree ensembles helps at this data scale, not as a co-equal sixth pillar; an outcome where it underperforms the tree ensembles is an informative finding about the ceiling of model complexity on tabular data this size, not a disappointing result to downplay.
+
+\begin{table}[t]
+\centering
+\caption{Models compared}
+\label{tab:models}
+\scriptsize
+\begin{tabular}{p{1.4cm}p{2.5cm}p{3.5cm}}
+\toprule
+Model & Advantage & Limitation \\
+\midrule
+Naive & No fitting, hard-to-beat under strong autocorrelation & Cannot exploit any exogenous signal \\
+OLS & Interpretable, fast & Unstable under multicollinear features \\
+Ridge & Regularizes correlated features & Never zeroes coefficients \\
+Lasso & Regularizes + feature selection & Unstable selection with correlated features \\
+Random Forest & Captures non-linearity, robust to scale & Coarser tail extrapolation \\
+XGBoost & Strong tabular performance, native quantile loss & More hyperparameters, tuning-sensitive \\
+Neural net & Flexible function class, joint quantile heads & Needs more data to pay off; seed-sensitive \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Prediction intervals: Ridge/Lasso/OLS use residual-based intervals under an explicit assumption of normally distributed residuals; Random Forest uses a quantile regression forest~\cite{meinshausen2006} (empirical quantiles of training targets falling in the same leaves as the test point, across all trees); XGBoost uses its native \texttt{reg:quantileerror} pinball-loss objective; the neural net is trained directly with pinball loss heads at every level in the calibration grid, with outputs sorted at inference to prevent quantile crossing.
+
+\subsection{Hyperparameter search}
+Every tuned model (Ridge, Lasso, Random Forest, XGBoost, neural net) is tuned by randomized search, capped at 25 iterations per model per dataset, scored only on the walk-forward validation folds, seed 42, and never touching the final test set. Ridge searches $\alpha \in \mathrm{logspace}(-3,3,20)$; Lasso, $\alpha \in \mathrm{logspace}(-3,1,20)$; Random Forest, over \texttt{n\_estimators}, \texttt{max\_depth}, \texttt{min\_samples\_leaf}, \texttt{max\_features}; XGBoost, over \texttt{n\_estimators}, \texttt{max\_depth}, \texttt{learning\_rate}, \texttt{subsample}, \texttt{colsample\_bytree}; the neural net over \texttt{learning\_rate} $\times$ \texttt{dropout} (9 combinations, exhaustive within the 25-iteration budget), with early stopping at patience 10. A capped, disclosed budget is a stated design choice, not a shortcut -- it keeps compute predictable and is reported here in full rather than silently assumed.
+
+\subsection{Evaluation}
+Point accuracy uses RMSE, MAE, and R\textsuperscript{2} for every (dataset, model); MAPE is added for macro and energy only, since it is unstable near zero, which finance's volatility target can approach. Calibration is measured as empirical coverage of the 80\% and 95\% prediction intervals against realized outcomes, plus a reliability-diagram grid at 50/60/70/80/90/95\% nominal levels. Pairwise significance uses the Diebold-Mariano test~\cite{diebold-mariano} on each pair of models' forecast errors over the held-out test period, with a bootstrapped-CI fallback for datasets whose test period falls below 30 observations; in practice all three datasets' held-out periods exceeded this threshold, so DM was used throughout. Interval construction for the tree and neural models is trained directly under pinball loss, a strictly proper scoring rule for quantile forecasts~\cite{gneiting2007}, so the reported coverage is a genuine test of calibration rather than an artifact of a loss function optimized only for the mean. Interpretability uses SHAP~\cite{shap} on the XGBoost model for each dataset (Section~VI). Every run -- each (dataset, model, experiment, seed) combination -- writes one JSON record with its exact train/test period, metrics, coverage, and pairwise DM results; the paper and website read only from these records.
+
+\subsection{Reproducibility}
+Every number in this paper is generated by code at git commit \texttt{7857a7e}, seed 42 for the primary run and seeds $\{42, 123, 2024\}$ for the seed-robustness check (Section~V-D); both the commit hash and seed are recorded in every JSON result file alongside the metrics it produced, so any number here can be traced back to the exact run that produced it.
+
+\section{Results}
+
+Table~\ref{tab:accuracy} reports point accuracy for the primary (seed-42) walk-forward run, ranked by RMSE within each dataset; Fig.~\ref{fig:crossdataset} visualizes the same comparison across all three domains. In every domain, the top-ranked model by RMSE is either naive or a plain linear model -- neither tree ensemble wins outright anywhere.
+
+\begin{table}[t]
+\centering
+\caption{Point accuracy, primary run (seed 42), ranked by RMSE within dataset}
+\label{tab:accuracy}
+\scriptsize
+\begin{tabular}{llrrr}
+\toprule
+Dataset & Model & RMSE & MAE & R\textsuperscript{2} \\
+\midrule
+Finance & \textbf{Naive} & \textbf{0.00255} & 0.00143 & \textbf{0.740} \\
+Finance & Random Forest & 0.00415 & 0.00272 & 0.312 \\
+Finance & Ridge & 0.00417 & 0.00271 & 0.307 \\
+Finance & Lasso & 0.00421 & 0.00266 & 0.291 \\
+Finance & Neural net & 0.00425 & 0.00269 & 0.280 \\
+Finance & XGBoost & 0.00442 & 0.00284 & 0.220 \\
+Finance & OLS & 0.00734 & 0.00587 & $-$1.152 \\
+\midrule
+Macro & \textbf{OLS} & \textbf{0.01061} & 0.00766 & \textbf{0.732} \\
+Macro & Ridge & 0.01111 & 0.00796 & 0.706 \\
+Macro & Neural net & 0.01158 & 0.00907 & 0.681 \\
+Macro & Random Forest & 0.02388 & 0.01581 & $-$0.359 \\
+Macro & XGBoost & 0.02816 & 0.01867 & $-$0.890 \\
+Macro & Naive & 0.03027 & 0.02319 & $-$1.184 \\
+Macro & Lasso & 0.03089 & 0.02029 & $-$1.273 \\
+\midrule
+Energy & \textbf{Naive} & \textbf{58666} & 44716 & \textbf{0.738} \\
+Energy & Neural net & 69250 & 52703 & 0.636 \\
+Energy & XGBoost & 69628 & 53497 & 0.632 \\
+Energy & Ridge & 69805 & 53450 & 0.630 \\
+Energy & Lasso & 69935 & 53573 & 0.628 \\
+Energy & Random Forest & 71845 & 54584 & 0.608 \\
+Energy & OLS & 74381 & 56672 & 0.580 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{cross_dataset_rmse.png}
+\caption{Cross-dataset RMSE comparison, all seven models, primary run.}
+\label{fig:crossdataset}
+\end{figure}
+
+\section{Calibration, Significance, and Robustness}
+
+\subsection{Calibration}
+Table~\ref{tab:calibration} reports empirical coverage of the nominal 80\%/95\% intervals for all seven models per dataset; Fig.~\ref{fig:reliability} shows the full reliability diagrams across the 50--95\% grid. Calibration behavior is strongly domain-dependent and, within finance, inversely related to accuracy: OLS -- the worst model on finance by RMSE -- has an 80\% interval that empirically covers 77.5\% of outcomes (nearly exact), while naive -- the best model by RMSE -- over-covers at 92.0\%. Macro intervals under-cover badly across every model (mean gap $-$23.5 points at 80\%, $-$26.5 at 95\%, averaged across all seven models), a direct consequence of the regime shift in its held-out period (2021--2026 includes the post-pandemic inflation surge) not being represented in the training residual distribution any linear or tree model's interval construction relies on. Energy sits between the two: mildly under-covering on average ($-$6.5 pts at 80\%, $-$3.8 pts at 95\%), with naive again the exception, essentially exact at both levels.
+
+\begin{table}[t]
+\centering
+\caption{Empirical coverage vs.\ nominal 80\%/95\%, all 7 models}
+\label{tab:calibration}
+\scriptsize
+\begin{tabular}{lrrrr}
+\toprule
+& \multicolumn{2}{c}{Finance} & \multicolumn{2}{c}{Macro} \\
+Model & @80\% & @95\% & @80\% & @95\% \\
+\midrule
+Naive & 92.0\% & 97.2\% & 54.4\% & 58.8\% \\
+OLS & 77.5\% & 97.8\% & 61.8\% & 72.1\% \\
+Ridge & 94.2\% & 98.0\% & 60.3\% & 72.1\% \\
+Lasso & 95.2\% & 98.5\% & 58.8\% & 63.2\% \\
+Random Forest & 85.4\% & 96.9\% & 58.8\% & 67.6\% \\
+XGBoost & 90.2\% & 98.1\% & 52.9\% & 63.2\% \\
+Neural net & 78.1\% & 98.0\% & 48.5\% & 82.4\% \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\begin{tabular}{lrr}
+\toprule
+Model (Energy) & @80\% & @95\% \\
+\midrule
+Naive & 82.7\% & 94.9\% \\
+OLS & 76.0\% & 91.9\% \\
+Ridge & 77.3\% & 90.6\% \\
+Lasso & 77.6\% & 90.7\% \\
+Random Forest & 67.9\% & 89.6\% \\
+XGBoost & 69.1\% & 93.5\% \\
+Neural net & 64.1\% & 86.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{calibration_reliability.png}
+\caption{Reliability diagrams: nominal vs.\ empirical coverage, 50--95\% grid.}
+\label{fig:reliability}
+\end{figure}
+
+\subsection{Significance}
+Diebold-Mariano tests were run on every one of the $\binom{7}{2}=21$ model pairs per dataset, at $p<0.05$. Macro shows the most pairwise-significant differences (17/21), finance the fewest (13/21), energy in between (14/21) -- meaning a non-trivial fraction of RMSE differences that look meaningful in Table~\ref{tab:accuracy} are not statistically distinguishable from noise, particularly among the mid-table tree/linear cluster on finance and energy (e.g.\ Ridge vs.\ XGBoost is not significant on either dataset). Table~\ref{tab:sig} shows the single most- and least-significant pair per dataset: in every domain the strongest signal is naive or OLS against its farthest competitor, while the weakest is always a pair drawn from the tightly clustered tree/linear middle of the ranking.
+
+\begin{table}[t]
+\centering
+\caption{Most- and least-significant DM pair per dataset}
+\label{tab:sig}
+\scriptsize
+\begin{tabular}{lp{2.3cm}rr}
+\toprule
+Dataset & Pair & DM stat & $p$-value \\
+\midrule
+Finance & Neural net vs.\ OLS (most) & $-$16.39 & $<10^{-15}$ \\
+Finance & Random Forest vs.\ Ridge (least) & $-$0.22 & 0.829 \\
+Macro & Naive vs.\ OLS (most) & 6.43 & $1.3\times10^{-10}$ \\
+Macro & Lasso vs.\ Naive (least) & 0.23 & 0.819 \\
+Energy & Naive vs.\ OLS (most) & $-$6.95 & $3.5\times10^{-12}$ \\
+Energy & Ridge vs.\ XGBoost (least) & 0.24 & 0.811 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Robustness}
+Each model was re-evaluated under five stressors relative to its own baseline RMSE (Table~\ref{tab:robustness}); Fig.~\ref{fig:robustness} shows the full grid and Fig.~\ref{fig:shift} isolates distribution shift, the largest and most consistent stressor in the study.
+
+\begin{table}[t]
+\centering
+\caption{Relative RMSE degradation by experiment, range across 7 models (\%)}
+\label{tab:robustness}
+\scriptsize
+\begin{tabular}{lrrr}
+\toprule
+Experiment & Finance & Macro & Energy \\
+\midrule
+Feature noise & $-$2.0 to $+$1.5 & $+$2.2 to $+$103.6 & 0.0 to $+$61.2 \\
+Missing 10\% & $-$2.2 to $+$16.8 & $-$2.1 to $+$2.1 & $+$0.8 to $+$12.9 \\
+Missing 25\% & $-$3.5 to $+$32.0 & $-$7.7 to $+$52.8 & $+$10.2 to $+$32.5 \\
+Outliers (2\%) & $-$2.7 to $+$7.0 & $-$7.9 to $+$12.9 & $-$1.0 to $+$6.1 \\
+Small data & $-$20.3 to $+$5.7 & 0.0 to $+$191.9 & 0.0 to $+$7.7 \\
+Dist.\ shift & $+$45.2 to $+$108.2 & $+$29.0 to $+$36.5 & $-$7.3 to $+$5.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{robustness_degradation.png}
+\caption{Relative RMSE degradation, all experiments, all models.}
+\label{fig:robustness}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{distribution_shift.png}
+\caption{Distribution-shift degradation, isolated (H4).}
+\label{fig:shift}
+\end{figure}
+
+Two patterns stand out. First, feature noise is nearly harmless on finance (every model within 2\% of baseline) but severe on energy (up to $+$61.2\%, Lasso) and macro (up to $+$103.6\%, OLS) -- unregularized OLS on macro is the most exposed, since it spreads weight across all eleven correlated macro features with no shrinkage, so noise on any of them propagates directly into the forecast. Second, the small-data experiment is catastrophic for macro's stochastic learners specifically (Ridge $+$191.9\%, neural net $+$119.5\%) while naive and the tree ensembles are far more stable -- shrinking macro's already-small monthly window destabilizes exactly the models whose fit depends on having enough rows to average over, which macro has the least of by construction (Table~\ref{tab:datasets}).
+
+\subsection{Seed robustness}
+Re-running the baseline experiment at seeds \{42, 123, 2024\} leaves the model ranking unchanged on finance and energy (naive first in both, identical ordering at every seed) but unstable on macro at every seed, driven entirely by the neural network's rank moving from 3rd (seed 42) to 1st (seed 123) to 5th (seed 2024) while every other model's RMSE is nearly seed-invariant. This is consistent with the small-data finding above: macro's 416 observations are not enough to average out training-seed variance for the one stochastically trained model in the comparison.
+
+\section{Interpretability}
+
+Fig.~\ref{fig:shap} shows SHAP~\cite{shap} summary plots for the XGBoost model on each dataset, restricted to the top 10 features. On finance, trailing realized volatility at 5 and 21 days dominates, consistent with volatility clustering; on macro, CPI's own 1- and 12-month lags dominate, consistent with H2's premise that this series is driven by strong autocorrelation the linear models already exploit efficiently; on energy, the 1-day and 7-day demand lags dominate over calendar features, suggesting persistence-like signal is what XGBoost is also learning -- one reason it cannot beat naive outright.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.32\linewidth]{finance_shap_summary.png}\hfill
+\includegraphics[width=0.32\linewidth]{macro_shap_summary.png}\hfill
+\includegraphics[width=0.32\linewidth]{energy_shap_summary.png}
+\caption{XGBoost SHAP summary plots, top 10 features: finance, macro, energy (left to right).}
+\label{fig:shap}
+\end{figure}
+
+\section{Discussion}
+
+\textbf{H1 -- Rejected.} Random Forest and XGBoost do not improve point accuracy over the naive/linear baseline in any of the three domains. On finance, the best tree model (Random Forest, RMSE 0.00415) trails naive (0.00255) by 63\%; on energy, the best tree model (XGBoost, 69628) trails naive (58666) by 19\%; on macro, the best tree model (Random Forest, 0.02388) trails the best linear model (OLS, 0.01061) by 125\%.
+
+\textbf{H2 -- Supported.} On macro -- the domain expected a priori to favor classical models, given CPI's strong month-to-month autocorrelation -- OLS is the single best model of all seven (RMSE 0.01061), beating the best tree model by 125\%. This is also the domain the SHAP analysis (Section~VI) shows leaning most heavily on autocorrelation-style features (lagged CPI), which linear models are well suited to exploit directly.
+
+\textbf{H3 -- Supported.} On finance, OLS is the worst model by RMSE (7th of 7, 0.00734) yet its 80\% interval is nearly exactly calibrated (77.5\% empirical vs.\ 80\% nominal); naive wins on RMSE (0.00255) but over-covers substantially (92.0\% empirical against an 80\% target). Accuracy and calibration rank these two models in opposite order.
+
+\textbf{H4 -- Rejected.} Tree ensembles do not consistently degrade more than linear models under distribution shift. On finance, the linear family (OLS/Ridge/Lasso) degrades \textit{more} on average (89.6\%) than the tree ensembles (86.5\%). On energy, every model except naive actually improves under the shift split (tree mean $-$6.7\%, linear mean $-$5.5\%, both negative). Only macro shows the hypothesized direction, and only weakly (tree mean 36.3\% vs.\ linear 34.1\%). Distribution shift is real and often large -- finance in particular is hit hardest of any stressor in the study, 45--108\% across all seven models -- but its direction with respect to model flexibility is not the uniform pattern H4 predicted.
+
+\textbf{H5 -- Supported.} OLS ranks 1st of 7 on macro but 7th of 7 on both finance and energy -- the identical model swings from best to worst purely as a function of domain. The best model per dataset is never the same model twice: naive on finance, OLS on macro, naive on energy.
+
+\textbf{Why the naive/linear baselines win.} All three targets carry strong own-lag structure by construction -- 5-day realized volatility clusters, CPI inflation is persistent month to month, and daily demand repeats weekly and seasonal patterns -- and each dataset's engineered features are largely restatements of that same lag structure (Section~VI). At the sample sizes available here (hundreds to a few thousand rows per dataset), tree ensembles and a small neural net do not have enough data to discover nonlinear structure beyond what the lag features already encode linearly, and their extra flexibility instead shows up as a larger fitting variance -- visible directly in the small-data and feature-noise robustness results (Section~V-C) and the seed-instability result (Section~V-D), both concentrated on macro, the smallest dataset.
+
+\section{Limitations and Future Work}
+
+Macro's sample size (416 monthly observations) is an order of magnitude smaller than finance or energy's; every result reported for macro should be read with that asymmetry in mind, and it plausibly explains why macro is simultaneously the domain with the most seed-unstable rankings, the worst calibration, and the most pairwise-significant differences (more of its RMSE gaps are large relative to its noisier estimate of the standard error). This project makes no causal claims about any of the underlying series; hyperparameter search was capped at a fixed, disclosed budget of 25 iterations per model per dataset rather than an exhaustive grid, which may understate any model's achievable ceiling; no transformer or foundation-model time-series baseline was included; and the energy dataset omits weather features entirely, since no matching public series could be joined without a paid API, which may cap the achievable accuracy for any model on that dataset regardless of its family. Future work could revisit calibration with conformal prediction (which offers finite-sample coverage guarantees the residual-normal and quantile-forest intervals used here do not), explore Bayesian treatments of macro's small-sample regime instability directly, and test explicit regime-switching models against the distribution-shift splits defined in Section~III-A, where a model that detects the regime change rather than merely degrading under it would be a meaningfully different result from anything reported here.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
