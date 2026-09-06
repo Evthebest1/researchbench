@@ -17,8 +17,8 @@ export default function ReproducibilityPage() {
           produced using Claude Code, an AI coding and writing assistant, under my direction: I set the research
           question and hypotheses, chose the datasets and models, decided what to test for (calibration,
           significance, and robustness, not just accuracy), and reviewed, audited, and interpreted every result
-          myself. I take full responsibility for the methodology, the numbers, the writing, and the conclusions
-          throughout this site and the paper.
+          myself. I take full responsibility for the methodology, the numbers, and the conclusions throughout this
+          site and the paper, and for reviewing and directing their AI-assisted writing.
         </p>
       </section>
 
