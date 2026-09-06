@@ -112,6 +112,30 @@ Real result on finance (2026-09-06 run, all six models): the neural net
 the tree models and still loses to the naive baseline (R²=0.74) — the
 expected outcome per SPEC.md §3.1, not a disappointing one.
 
+## Results generation (Phase 7)
+
+```bash
+python -m src.evaluation.report
+```
+
+Reads every record in `results/raw/*.json` (produced by Phase 6's
+`src.experiments.run_all`) — no retraining, nothing invented — and writes
+the paper/website-ready outputs:
+
+- `results/tables/`: `accuracy_baseline.csv`, `calibration.csv`,
+  `significance.csv` (deduped pairwise DM/bootstrap tests),
+  `robustness_degradation.csv` (relative RMSE degradation per SPEC.md §7),
+  `seed_check.csv` (SPEC.md §5 ranking-stability check).
+- `results/figures/`: `cross_dataset_rmse.png`, `calibration_reliability.png`,
+  `robustness_degradation.png`, `distribution_shift.png` (H4's dedicated
+  chart).
+
+Real result on the 2026-09-06 run: naive beats every model on finance
+(RMSE 0.00255 vs. XGBoost's 0.00442) but is one of the worst on macro
+(RMSE 0.0303 vs. OLS's 0.0106) — direct evidence for H2 and H5. Calibration
+is skewed in opposite directions per dataset (finance intervals
+over-cover, macro under-covers badly), supporting H3.
+
 ## Tests
 
 ```bash
