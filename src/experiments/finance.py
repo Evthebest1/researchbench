@@ -1,6 +1,6 @@
-"""Fit and sanity-check the Phase 2 baseline models on real, already-
-downloaded finance data (SPEC.md Phase 2: naive, OLS, Ridge, Lasso). Run
-with: python -m src.experiments.finance
+"""Fit and sanity-check the Phase 2/3 models on real, already-downloaded
+finance data (SPEC.md Phase 2: naive, OLS, Ridge, Lasso; Phase 3: Random
+Forest, XGBoost). Run with: python -m src.experiments.finance
 """
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
@@ -9,7 +9,9 @@ from src.config import ROOT, load_config
 from src.data.splits import final_test_split, walk_forward_folds
 from src.models.baseline import NaiveBaseline
 from src.models.linear import OLSModel
+from src.models.random_forest import RandomForestModel
 from src.models.ridge_lasso import LassoModel, RidgeModel
+from src.models.xgboost_model import XGBoostModel
 
 
 def load_processed(dataset: str) -> tuple[pd.DataFrame, dict]:
@@ -48,6 +50,8 @@ def run(dataset: str = "finance") -> None:
         "ols": OLSModel(),
         "ridge": RidgeModel(walk_forward_step=step),
         "lasso": LassoModel(walk_forward_step=step),
+        "random_forest": RandomForestModel(walk_forward_step=step),
+        "xgboost": XGBoostModel(walk_forward_step=step),
     }
 
     for name, model in models.items():
@@ -66,7 +70,7 @@ def run(dataset: str = "finance") -> None:
 
         extra = ""
         if getattr(model, "best_params_", None):
-            extra = f", best_alpha={model.best_params_['alpha']:.4g}"
+            extra = f", best_params={model.best_params_}"
 
         print(
             f"{name:>6}: RMSE={rmse:.5f} MAE={mae:.5f} R2={r2:.3f} "

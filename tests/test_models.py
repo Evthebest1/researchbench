@@ -1,5 +1,5 @@
-"""Sanity tests for the Phase 2 baseline models (SPEC.md §3, §5): the
-shared prediction-interval math, and that each model's fit/predict/
+"""Sanity tests for the Phase 2/3 models (SPEC.md §3, §5): the shared
+prediction-interval math, and that each model's fit/predict/
 predict_interval interface behaves as expected on small synthetic data.
 """
 import numpy as np
@@ -9,7 +9,9 @@ import pytest
 from src.models.base import residual_normal_interval
 from src.models.baseline import NaiveBaseline
 from src.models.linear import OLSModel
+from src.models.random_forest import RandomForestModel
 from src.models.ridge_lasso import LassoModel, RidgeModel
+from src.models.xgboost_model import XGBoostModel
 
 
 def test_residual_normal_interval_widens_with_level():
@@ -68,3 +70,21 @@ def test_tuned_linear_models_pick_alpha_from_grid_via_walk_forward(model_cls):
     assert model.best_params_["alpha"] in model.alpha_grid
     preds = model.predict(X)
     assert mean_abs_error(y, preds) < 1.0  # loose bound -- just proves it fit something sane
+
+
+@pytest.mark.parametrize("model_cls", [RandomForestModel, XGBoostModel])
+def test_tree_models_fit_predict_and_interval_via_walk_forward(model_cls):
+    dates = pd.date_range("2000-01-01", periods=400, freq="D")
+    X, y = _synthetic_linear_data(n=400)
+    X.index = dates
+    y.index = dates
+
+    model = model_cls(walk_forward_step=pd.DateOffset(days=60))
+    model.fit(X, y)
+
+    assert model.best_params_ is not None
+    preds = model.predict(X)
+    assert mean_abs_error(y, preds) < 1.0
+
+    lower, upper = model.predict_interval(X, 0.80)
+    assert (upper >= lower).all()
