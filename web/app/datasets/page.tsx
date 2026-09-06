@@ -10,7 +10,7 @@ const TARGET_DESCRIPTIONS: Record<string, string> = {
 const PREPROCESSING_NOTES: Record<string, string> = {
   finance: "Log returns and realized-volatility windows computed from ^GSPC and ^VIX; features are all backward-looking, target is forward-looking.",
   macro: "Monthly series aligned on FRED release dates; month encoded cyclically (sin/cos) rather than one-hot, to avoid an artificial Dec→Jan discontinuity.",
-  energy: "Hourly PJM demand aggregated to daily totals; day-of-week one-hot, month cyclical, US holidays flagged. No weather join — no clean public series for the matching region/period, stated here as a deliberate scope cut rather than a forced weak join.",
+  energy: "Hourly PJM demand aggregated to daily totals; day-of-week one-hot, month cyclical, US holidays flagged. No weather join: no clean public series for the matching region/period, stated here as a deliberate scope cut rather than a forced weak join.",
 };
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -67,7 +67,7 @@ export default function DatasetsPage() {
       </div>
 
       <p className="text-xs text-[var(--ink-muted)]">
-        Macro has far fewer observations than finance/energy (monthly vs. daily) — this asymmetry is named
+        Macro has far fewer observations than finance/energy (monthly vs. daily), an asymmetry named
         explicitly in the paper&apos;s Limitations section, not hidden.
       </p>
     </div>

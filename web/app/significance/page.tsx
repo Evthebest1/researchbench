@@ -45,7 +45,7 @@ export default function SignificancePage() {
         return (
           <div key={d}>
             <h2 className="mb-2 text-sm font-medium text-[var(--ink-secondary)]">
-              {DATASET_LABELS[d]} — {sig} of {dRows.length} pairwise differences significant
+              {DATASET_LABELS[d]}: {sig} of {dRows.length} pairwise differences significant
             </h2>
             <DataTable columns={columns} rows={dRows} rowKey={(r) => `${r.dataset}-${r.modelA}-${r.modelB}`} />
           </div>

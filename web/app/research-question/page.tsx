@@ -9,7 +9,7 @@ const HYPOTHESES = [
   },
   {
     id: "H3",
-    text: "Predictive accuracy and interval calibration are not equivalent — a model can win on RMSE and lose on calibration.",
+    text: "Predictive accuracy and interval calibration are not equivalent: a model can win on RMSE and lose on calibration.",
   },
   {
     id: "H4",
@@ -17,7 +17,7 @@ const HYPOTHESES = [
   },
   {
     id: "H5",
-    text: "Model performance rankings are not stable across domains — the \"best\" model depends on the data-generating process, not just model sophistication.",
+    text: "Model performance rankings are not stable across domains: the \"best\" model depends on the data-generating process, not just model sophistication.",
   },
 ];
 
@@ -35,7 +35,7 @@ export default function ResearchQuestionPage() {
       <div>
         <h2 className="text-lg font-medium">Hypotheses</h2>
         <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          Fixed before results were seen — not rewritten after the fact. Verdicts, with the number behind each,
+          Fixed before results were seen, not rewritten after the fact. Verdicts, with the number behind each,
           are on the <a href="/findings" className="underline">Findings</a> page.
         </p>
         <ol className="mt-4 space-y-4">

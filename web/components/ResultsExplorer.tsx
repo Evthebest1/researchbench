@@ -27,7 +27,19 @@ export default function ResultsExplorer({ rows }: { rows: AccuracyRow[] }) {
     { key: "model", header: "Model", render: (r) => MODEL_LABELS[r.model] ?? r.model },
     { key: "rmse", header: "RMSE", align: "right", render: (r) => r.rmse.toPrecision(4) },
     { key: "mae", header: "MAE", align: "right", render: (r) => r.mae.toPrecision(4) },
-    { key: "mape", header: "MAPE", align: "right", render: (r) => (r.mape == null ? "—" : `${(r.mape * 100).toFixed(1)}%`) },
+    {
+      key: "mape",
+      header: "MAPE",
+      align: "right",
+      render: (r) =>
+        r.mape == null ? (
+          <span title="Not computed for finance: MAPE is unstable near zero, which realized volatility can approach (SPEC.md §6).">
+            n/a
+          </span>
+        ) : (
+          `${(r.mape * 100).toFixed(1)}%`
+        ),
+    },
     { key: "r2", header: "R²", align: "right", render: (r) => r.r2.toFixed(3) },
   ];
 

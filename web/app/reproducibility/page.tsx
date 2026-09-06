@@ -47,7 +47,7 @@ cd web && npm install && npm run dev # website, reading the same results/raw/*.j
       <section>
         <h2 className="text-lg font-medium">Dataset version notes</h2>
         <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-          Finance and macro pull live from Yahoo Finance and FRED — re-running the pipeline on a later date will
+          Finance and macro pull live from Yahoo Finance and FRED, so re-running the pipeline on a later date will
           extend the series and can shift walk-forward fold boundaries slightly. Energy uses a static Kaggle mirror
           of PJM hourly consumption, so it is fixed regardless of when the pipeline runs.
         </p>

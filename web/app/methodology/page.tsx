@@ -29,7 +29,7 @@ export default function MethodologyPage() {
         <h2 className="text-lg font-medium">Why time-aware splitting</h2>
         <p className="mt-2 text-sm text-[var(--ink-secondary)]">
           Random k-fold cross-validation is never used here. Shuffling time series lets a model train on data from
-          after the point it is being asked to predict — information the model would never have in a real
+          after the point it is being asked to predict, information the model would never have in a real
           deployment. Every split below preserves chronology.
         </p>
       </section>
@@ -44,7 +44,7 @@ export default function MethodologyPage() {
           <li>Of the remainder, the first 50% is the minimum initial training window.</li>
           <li>
             The window then walks forward in annual increments for finance and energy (daily data), and multi-year
-            increments for macro (monthly, far shorter series) — training on everything up to time <em>t</em>,
+            increments for macro (monthly, far shorter series): training on everything up to time <em>t</em>,
             validating on the next increment, and extending.
           </li>
         </ul>
@@ -63,7 +63,7 @@ export default function MethodologyPage() {
         <h2 className="text-lg font-medium">Hyperparameter search</h2>
         <p className="mt-2 text-sm text-[var(--ink-secondary)]">
           Randomized search, capped at 25 iterations per model per dataset, scored only on the walk-forward
-          validation folds — never on the final test set. Global seed 42 for the primary run; a seed-robustness
+          validation folds, never on the final test set. Global seed 42 for the primary run; a seed-robustness
           check re-runs the baseline experiment at seeds 42/123/2024 (see{" "}
           <a href="/findings" className="underline">Findings</a>).
         </p>

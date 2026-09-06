@@ -67,7 +67,7 @@ export default function FindingsPage() {
           <VerdictBadge verdict="Rejected" />
         </div>
         <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-          ML models (RF, XGBoost) do <em>not</em> improve accuracy over the naive/linear baselines here — in every
+          ML models (RF, XGBoost) do <em>not</em> improve accuracy over the naive/linear baselines here: in every
           domain, the best model by RMSE is naive or a plain linear model, and the tree ensembles land behind it.
         </p>
         <ul className="mt-3 space-y-1 text-sm">
@@ -87,7 +87,7 @@ export default function FindingsPage() {
           <VerdictBadge verdict="Supported" />
         </div>
         <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-          On macro — the domain expected to favor classical models — {MODEL_LABELS[macroLinearBest.model]} is the
+          On macro, the domain expected to favor classical models, {MODEL_LABELS[macroLinearBest.model]} is the
           single best model of all seven (RMSE {macroLinearBest.rmse.toPrecision(3)}), beating the best tree model{" "}
           {MODEL_LABELS[macroTreeBest.model]} (RMSE {macroTreeBest.rmse.toPrecision(3)}) by{" "}
           {(((macroTreeBest.rmse - macroLinearBest.rmse) / macroLinearBest.rmse) * 100).toFixed(0)}%.
@@ -104,7 +104,7 @@ export default function FindingsPage() {
           {financeOls.rmse.toPrecision(3)}) yet its 80% interval is nearly perfectly calibrated (empirical{" "}
           {(financeOlsCal.empirical * 100).toFixed(1)}% vs. nominal 80%). Naive wins on RMSE (
           {financeNaive.rmse.toPrecision(3)}) but over-covers badly (empirical {(financeNaiveCal.empirical * 100).toFixed(1)}%
-          against an 80% target) — accuracy and calibration rank these two models in opposite order. Full grid on{" "}
+          against an 80% target), so accuracy and calibration rank these two models in opposite order. Full grid on{" "}
           <a href="/calibration" className="underline">Calibration</a>.
         </p>
       </section>
@@ -119,7 +119,7 @@ export default function FindingsPage() {
           linear models degrade <em>more</em> (ridge/OLS/lasso mean {shiftByDataset[0].linearMean.toFixed(0)}%) than
           the tree ensembles (RF/XGBoost mean {shiftByDataset[0].treeMean.toFixed(0)}%). On energy, every model
           except naive actually <em>improves</em> under the shift split (tree mean{" "}
-          {shiftByDataset[2].treeMean.toFixed(1)}%, linear mean {shiftByDataset[2].linearMean.toFixed(1)}% — both
+          {shiftByDataset[2].treeMean.toFixed(1)}%, linear mean {shiftByDataset[2].linearMean.toFixed(1)}%, both
           negative). Only macro shows the expected direction, and only weakly (tree mean{" "}
           {shiftByDataset[1].treeMean.toFixed(1)}% vs. linear {shiftByDataset[1].linearMean.toFixed(1)}%). Full
           breakdown on <a href="/robustness" className="underline">Robustness</a>.
@@ -133,7 +133,7 @@ export default function FindingsPage() {
         </div>
         <p className="mt-2 text-sm text-[var(--ink-secondary)]">
           OLS ranks 1st of 7 on macro (RMSE {macroLinearBest.rmse.toPrecision(3)}) but {olsFinanceRank}th of 7 on
-          finance and {olsEnergyRank}th of 7 on energy — the same model swings from best to worst depending on the
+          finance and {olsEnergyRank}th of 7 on energy: the same model swings from best to worst depending on the
           domain. The best model per dataset is not the same model anywhere:
         </p>
         <ul className="mt-3 space-y-1 text-sm">

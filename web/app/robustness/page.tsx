@@ -42,7 +42,7 @@ export default function RobustnessPage() {
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Robustness</h1>
         <p className="mt-2 max-w-2xl text-sm text-[var(--ink-secondary)]">
-          Relative RMSE degradation vs. each model&apos;s own baseline — comparable across datasets with very
+          Relative RMSE degradation vs. each model&apos;s own baseline, comparable across datasets with very
           different natural scales.
         </p>
       </div>
@@ -51,7 +51,7 @@ export default function RobustnessPage() {
         <h2 className="text-lg font-medium">Distribution shift (H4)</h2>
         <p className="mt-1 max-w-2xl text-sm text-[var(--ink-secondary)]">
           The dedicated shift split per dataset (COVID for finance, the post-pandemic inflation surge for macro, the
-          clearest regime break for energy) — see <a href="/methodology" className="underline">Methodology</a>.
+          clearest regime break for energy), see <a href="/methodology" className="underline">Methodology</a>.
         </p>
         <div className="card mt-4 p-4">
           <DistributionShiftChart data={shiftData} models={models} />
