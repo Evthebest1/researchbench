@@ -1,9 +1,11 @@
 // Build-time data layer. Per SPEC.md §8, results pages read only
 // `results/raw/*.json` (the standardized record schema, SPEC.md §6) -- no
 // hand-typed numbers, ever. Dataset-card metadata additionally reads
-// `configs/*.yaml` (feature lists, fixed by SPEC.md §2) and counts rows in
-// `data/processed/*.csv` for N obs -- both real, derived values, not from
-// results but not invented either.
+// `configs/*.yaml` (feature lists, fixed by SPEC.md §2) and
+// `results/tables/dataset_summary.csv` for N obs / period bounds -- real,
+// derived values, but read from a tracked file rather than
+// `data/processed/*.csv` directly, since that directory is gitignored
+// (SPEC.md §9) and doesn't exist in a fresh clone or CI/Vercel build.
 import fs from "fs";
 import path from "path";
 import yaml from "js-yaml";
@@ -11,7 +13,7 @@ import yaml from "js-yaml";
 const ROOT = path.join(process.cwd(), "..");
 const RAW_DIR = path.join(ROOT, "results", "raw");
 const CONFIG_DIR = path.join(ROOT, "configs");
-const PROCESSED_DIR = path.join(ROOT, "data", "processed");
+const TABLES_DIR = path.join(ROOT, "results", "tables");
 
 export interface DMResult {
   method: "dm";
@@ -210,13 +212,21 @@ export interface DatasetInfo {
   periodEnd: string;
 }
 
+function datasetSummaryRow(dataset: string): { nObs: number; periodStart: string; periodEnd: string } {
+  const lines = fs.readFileSync(path.join(TABLES_DIR, "dataset_summary.csv"), "utf-8").trim().split("\n");
+  const header = lines[0].split(",");
+  const row = lines.slice(1).map((l) => l.split(",")).find((cols) => cols[header.indexOf("dataset")] === dataset);
+  if (!row) throw new Error(`no dataset_summary.csv row for ${dataset}`);
+  return {
+    nObs: Number(row[header.indexOf("n_obs")]),
+    periodStart: row[header.indexOf("period_start")],
+    periodEnd: row[header.indexOf("period_end")],
+  };
+}
+
 export function datasetInfo(dataset: string): DatasetInfo {
   const cfg = yaml.load(fs.readFileSync(path.join(CONFIG_DIR, `${dataset}.yaml`), "utf-8")) as Record<string, unknown>;
-  const csvPath = path.join(PROCESSED_DIR, `${dataset}.csv`);
-  const lines = fs.readFileSync(csvPath, "utf-8").trim().split("\n");
-  const nObs = lines.length - 1;
-  const periodStart = lines[1].split(",")[0];
-  const periodEnd = lines[lines.length - 1].split(",")[0];
+  const { nObs, periodStart, periodEnd } = datasetSummaryRow(dataset);
   const target = cfg.target as { name: string };
   return {
     key: dataset,

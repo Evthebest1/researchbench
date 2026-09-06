@@ -1,0 +1,4 @@
+dataset,n_obs,period_start,period_end
+finance,5385,2005-04-05,2026-08-28
+macro,416,1992-01-01,2026-08-01
+energy,6050,2002-01-08,2018-08-01
