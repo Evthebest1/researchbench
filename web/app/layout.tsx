@@ -15,7 +15,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         <main className="mx-auto max-w-6xl px-4 py-10">{children}</main>
         <footer className="mx-auto max-w-6xl px-4 py-10 text-xs text-[var(--ink-muted)]">
-          ResearchBench, Evan Budd, Mines-PSL × Albert School. Independent research project, 2026–2027.
+          ResearchBench, Evan Budd, Mines-PSL × Albert School. Independent research project, 2026.
         </footer>
       </body>
     </html>
