@@ -16,9 +16,9 @@ export default function HomePage() {
           robustness when forecasting time series across finance, macroeconomics, and energy?
         </p>
         <p className="mt-3 max-w-2xl text-sm text-[var(--ink-muted)]">
-          Built with Claude Code under my direction, both the code and the writing on this site and in the paper:
-          I set the research question, chose the datasets and models, decided what to test for, and reviewed and
-          interpreted every result myself.{" "}
+          Built with Claude Code: I set the research question, chose the datasets and models, decided what to
+          test for, and reviewed and interpreted every result myself. I also reviewed and directed the
+          AI-assisted writing, both the code and the text on this site and in the paper.{" "}
           <Link href="/reproducibility" className="underline">
             More on how this was built
           </Link>
