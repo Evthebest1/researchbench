@@ -4,10 +4,11 @@ Forest, XGBoost; Phase 4: neural network). Run with:
 python -m src.experiments.finance
 """
 import pandas as pd
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
 from src.config import ROOT, load_config
 from src.data.splits import final_test_split, walk_forward_folds
+from src.evaluation.calibration import coverage
+from src.evaluation.metrics import point_metrics
 from src.models.baseline import NaiveBaseline
 from src.models.linear import OLSModel
 from src.models.neural_network import NeuralNetworkModel
@@ -20,11 +21,6 @@ def load_processed(dataset: str) -> tuple[pd.DataFrame, dict]:
     cfg = load_config(dataset)
     df = pd.read_csv(ROOT / cfg["processed_path"], index_col=0, parse_dates=True)
     return df, cfg
-
-
-def coverage(y_true: pd.Series, lower, upper) -> float:
-    y = y_true.to_numpy()
-    return float(((y >= lower) & (y <= upper)).mean())
 
 
 def run(dataset: str = "finance") -> None:
@@ -63,10 +59,7 @@ def run(dataset: str = "finance") -> None:
 
         model.fit(X_train, y_train)
         preds = model.predict(X_test)
-
-        rmse = mean_squared_error(y_test, preds) ** 0.5
-        mae = mean_absolute_error(y_test, preds)
-        r2 = r2_score(y_test, preds)
+        metrics = point_metrics(y_test, preds, dataset)
 
         lower80, upper80 = model.predict_interval(X_test, 0.80)
         cov80 = coverage(y_test, lower80, upper80)
@@ -76,8 +69,8 @@ def run(dataset: str = "finance") -> None:
             extra = f", best_params={model.best_params_}"
 
         print(
-            f"{name:>6}: RMSE={rmse:.5f} MAE={mae:.5f} R2={r2:.3f} "
-            f"coverage_80={cov80:.2f}{extra}"
+            f"{name:>6}: RMSE={metrics['rmse']:.5f} MAE={metrics['mae']:.5f} "
+            f"R2={metrics['r2']:.3f} coverage_80={cov80:.2f}{extra}"
         )
 
 
