@@ -160,6 +160,10 @@ tectonic researchbench.tex   # https://tectonic-typesetting.github.io -- self-co
 
 IEEE-style, `researchbench.tex` / `references.bib` / `researchbench.pdf`, built from the same `results/tables/` and `results/figures/` outputs as the website (figures are copied into `paper/figures/` since the paper is meant to stand alone). Every number is traceable to git commit `7857a7e`, the commit the tracked `results/raw/*.json` files were generated at (recorded in every JSON record's `git_commit` field) -- nothing in the paper is hand-typed.
 
+## Audit pass (Phase 10)
+
+Four written critiques of the finished project (as a statistician, as an ML researcher, as a student-competition reviewer, as a professor assessing internship readiness) in [`docs/audit/`](docs/audit/). Not a rubber stamp: it surfaces real, code-verified gaps (Ridge/Lasso trained unscaled, no retraining across the multi-year test window, no multiple-comparisons correction, energy's "shift" experiment not being a real shift) that the paper and website don't yet name.
+
 ## Tests
 
 ```bash
