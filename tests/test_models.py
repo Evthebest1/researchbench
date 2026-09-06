@@ -9,6 +9,7 @@ import pytest
 from src.models.base import residual_normal_interval
 from src.models.baseline import NaiveBaseline
 from src.models.linear import OLSModel
+from src.models.neural_network import NeuralNetworkModel
 from src.models.random_forest import RandomForestModel
 from src.models.ridge_lasso import LassoModel, RidgeModel
 from src.models.xgboost_model import XGBoostModel
@@ -88,3 +89,26 @@ def test_tree_models_fit_predict_and_interval_via_walk_forward(model_cls):
 
     lower, upper = model.predict_interval(X, 0.80)
     assert (upper >= lower).all()
+
+
+def test_neural_network_fits_and_produces_ordered_intervals():
+    dates = pd.date_range("2000-01-01", periods=400, freq="D")
+    X, y = _synthetic_linear_data(n=400)
+    X.index = dates
+    y.index = dates
+
+    model = NeuralNetworkModel(walk_forward_step=pd.DateOffset(days=60))
+    model.fit(X, y)
+
+    assert model.best_params_["learning_rate"] in [1e-2, 1e-3, 1e-4]
+    assert model.best_params_["dropout"] in [0, 0.1, 0.2]
+
+    preds = model.predict(X)
+    assert mean_abs_error(y, preds) < 2.0  # loose bound -- proves it learned something, not exact fit
+
+    for level in [0.5, 0.8, 0.95]:
+        lower, upper = model.predict_interval(X, level)
+        assert (upper >= lower).all()
+
+    with pytest.raises(ValueError):
+        model.predict_interval(X, 0.99)

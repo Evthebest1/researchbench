@@ -1,6 +1,7 @@
-"""Fit and sanity-check the Phase 2/3 models on real, already-downloaded
+"""Fit and sanity-check the Phase 2/3/4 models on real, already-downloaded
 finance data (SPEC.md Phase 2: naive, OLS, Ridge, Lasso; Phase 3: Random
-Forest, XGBoost). Run with: python -m src.experiments.finance
+Forest, XGBoost; Phase 4: neural network). Run with:
+python -m src.experiments.finance
 """
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
@@ -9,6 +10,7 @@ from src.config import ROOT, load_config
 from src.data.splits import final_test_split, walk_forward_folds
 from src.models.baseline import NaiveBaseline
 from src.models.linear import OLSModel
+from src.models.neural_network import NeuralNetworkModel
 from src.models.random_forest import RandomForestModel
 from src.models.ridge_lasso import LassoModel, RidgeModel
 from src.models.xgboost_model import XGBoostModel
@@ -52,6 +54,7 @@ def run(dataset: str = "finance") -> None:
         "lasso": LassoModel(walk_forward_step=step),
         "random_forest": RandomForestModel(walk_forward_step=step),
         "xgboost": XGBoostModel(walk_forward_step=step),
+        "neural_net": NeuralNetworkModel(walk_forward_step=step),
     }
 
     for name, model in models.items():

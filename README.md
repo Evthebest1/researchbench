@@ -11,6 +11,9 @@ python -m venv .venv
 source .venv/Scripts/activate  # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 pip install -e ".[models]"
+# torch's default PyPI wheel pulls CUDA; this project is CPU-only (SPEC.md
+# assumptions) so install the CPU-only build explicitly instead:
+pip install torch --index-url https://download.pytorch.org/whl/cpu
 cp .env.example .env
 ```
 
@@ -89,6 +92,25 @@ naive per-tree-prediction quantiles badly under-covered (0.34 vs. 0.80
 nominal); switching to a proper quantile regression forest (empirical
 quantiles of training targets sharing a test point's leaves) fixed it to
 0.85.
+
+## Neural network (Phase 4)
+
+Small feed-forward net (SPEC.md §3.1: `Dense(64) -> ReLU -> Dense(32) ->
+ReLU -> Output`), framed as a secondary check on whether flexibility
+beyond tree ensembles helps at this data scale, not a project pillar.
+Tuned by exhaustive grid search (`learning_rate` x `dropout`, 9
+combinations, all within the 25-iteration budget) over the walk-forward
+folds, with early stopping (patience 10 epochs). Trained with quantile
+("pinball") loss heads covering every level in the SPEC.md §6 calibration
+grid (50/60/70/80/90/95%), with outputs sorted at inference to prevent
+quantile crossing; the median head doubles as the point prediction.
+
+Requires `torch` (CPU build — see Setup above).
+
+Real result on finance (2026-09-06 run, all six models): the neural net
+(R²=0.280, 80% interval coverage=0.78) lands inside the same cluster as
+the tree models and still loses to the naive baseline (R²=0.74) — the
+expected outcome per SPEC.md §3.1, not a disappointing one.
 
 ## Tests
 
