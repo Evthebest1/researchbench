@@ -14,11 +14,16 @@
 \title{ResearchBench: A Comparative Study of Statistical\\and Machine-Learning Methods for Probabilistic\\Time-Series Forecasting}
 
 \author{
-\IEEEauthorblockN{Evan Budd\thanks{This paper's text and the project's code were produced with the assistance of Claude Code, an AI coding and writing assistant, under my direction; I reviewed and directed the writing myself. Full detail in the Acknowledgment at the end of this paper.}}
+\IEEEauthorblockN{Evan Budd}
 \IEEEauthorblockA{International Bachelor in Business, Data and AI\\Mines-PSL $\times$ Albert School\\Independent research project, 2026--2027}
 }
 
 \maketitle
+
+\noindent\rule{\linewidth}{0.6pt}\\
+\textit{\textbf{AI-use disclosure:} This paper's text and the project's code were produced with the assistance of Claude Code, an AI coding and writing assistant, under my direction. I set the research question, chose the datasets and models, decided what to test for, interpreted every result, and reviewed and directed the writing myself. Full detail in the Acknowledgment at the end of this paper.}\\
+\rule{\linewidth}{0.6pt}
+\vspace{6pt}
 
 \begin{abstract}
 I compare seven ways of forecasting a number from its own recent history -- a simple "tomorrow looks like today" baseline, three flavors of linear regression, two tree-based machine learning models, and a small neural network -- across three unrelated real-world problems: daily stock market volatility, monthly U.S. inflation, and daily U.S. electricity demand. Every model is tested the way a real forecaster would have to be: trained only on the past, never allowed to see the future before predicting it. Beyond just accuracy, I check whether each model's stated confidence can be trusted, whether an apparent difference between two models is real or just noise, and how much accuracy each model loses when the input data is noisy, incomplete, or drawn from a different time period than it trained on. The results go against a common assumption: the simplest model (or plain linear regression) was the single most accurate model in every one of the three problems, and the more complex machine-learning models never won outright anywhere. Accuracy and trustworthy confidence turned out to be different things -- the least accurate model on the stock-market problem also had the best-calibrated confidence intervals. I report all five predictions I wrote down before running any experiment, against the specific numbers that decided each one, and discuss why more complex models did not pay off here.
