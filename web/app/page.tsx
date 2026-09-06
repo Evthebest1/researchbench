@@ -18,7 +18,7 @@ export default function HomePage() {
         <p className="mt-3 max-w-2xl text-sm text-[var(--ink-muted)]">
           Built with Claude Code: I set the research question, chose the datasets and models, decided what to
           test for, and reviewed and interpreted every result myself. I also reviewed and directed the
-          AI-assisted writing, both the code and the text on this site and in the paper.{" "}
+          AI-assisted writing, both the text on this site and in the paper.{" "}
           <Link href="/reproducibility" className="underline">
             More on how this was built
           </Link>
