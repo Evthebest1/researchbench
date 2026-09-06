@@ -1,0 +1,17 @@
+{
+  "dataset": "energy",
+  "model": "ols",
+  "experiment": "outliers",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2002-01-08/2015-12-31",
+  "test_period": "2016-01-01/2018-08-01",
+  "rmse": 74821.17946900464,
+  "mae": 56923.356566641334,
+  "mape": 0.07521015836720885,
+  "r2": 0.5745353648897862,
+  "coverage_80": 0.9947033898305084,
+  "coverage_95": 1.0,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T14:06:15Z"
+}

@@ -1,0 +1,17 @@
+{
+  "dataset": "macro",
+  "model": "naive",
+  "experiment": "distribution_shift",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "1992-01-01/2020-12-01",
+  "test_period": "2021-01-01/2023-12-01",
+  "rmse": 0.040642314133343176,
+  "mae": 0.0373604623122505,
+  "mape": 0.7495914927718006,
+  "r2": -2.9148053668707874,
+  "coverage_80": 0.16666666666666666,
+  "coverage_95": 0.2222222222222222,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T13:58:55Z"
+}

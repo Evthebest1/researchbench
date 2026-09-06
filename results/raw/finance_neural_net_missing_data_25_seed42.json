@@ -1,0 +1,17 @@
+{
+  "dataset": "finance",
+  "model": "neural_net",
+  "experiment": "missing_data_25",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2005-04-05/2022-12-30",
+  "test_period": "2023-01-03/2026-08-28",
+  "rmse": 0.004474183345386861,
+  "mae": 0.0027443051802298903,
+  "mape": null,
+  "r2": 0.20100578082906762,
+  "coverage_80": 0.7437295528898582,
+  "coverage_95": 0.9738276990185387,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T13:49:39Z"
+}

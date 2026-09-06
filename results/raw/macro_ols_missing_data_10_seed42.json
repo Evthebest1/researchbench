@@ -1,0 +1,17 @@
+{
+  "dataset": "macro",
+  "model": "ols",
+  "experiment": "missing_data_10",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "1992-01-01/2020-12-01",
+  "test_period": "2021-01-01/2026-08-01",
+  "rmse": 0.010672279248643262,
+  "mae": 0.00783685685298273,
+  "mape": 0.16441151446863436,
+  "r2": 0.7286075984561473,
+  "coverage_80": 0.6176470588235294,
+  "coverage_95": 0.7058823529411765,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T13:57:21Z"
+}

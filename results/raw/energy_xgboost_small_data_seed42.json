@@ -1,0 +1,17 @@
+{
+  "dataset": "energy",
+  "model": "xgboost",
+  "experiment": "small_data",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2014-01-01/2015-12-31",
+  "test_period": "2016-01-01/2018-08-01",
+  "rmse": 74971.7309483437,
+  "mae": 56727.935712394064,
+  "mape": 0.07442566963989551,
+  "r2": 0.5728214444689628,
+  "coverage_80": 0.7627118644067796,
+  "coverage_95": 0.9438559322033898,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T14:08:52Z"
+}

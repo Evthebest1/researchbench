@@ -1,0 +1,17 @@
+{
+  "dataset": "macro",
+  "model": "ols",
+  "experiment": "outliers",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "1992-01-01/2020-12-01",
+  "test_period": "2021-01-01/2026-08-01",
+  "rmse": 0.011846359980052153,
+  "mae": 0.009136117726801911,
+  "mape": 0.19100884355541714,
+  "r2": 0.6656100822248728,
+  "coverage_80": 0.9411764705882353,
+  "coverage_95": 1.0,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T13:57:20Z"
+}

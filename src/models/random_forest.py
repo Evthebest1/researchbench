@@ -33,20 +33,21 @@ PARAM_GRID = {
 
 
 class RandomForestModel:
-    def __init__(self, walk_forward_step: pd.DateOffset):
+    def __init__(self, walk_forward_step: pd.DateOffset, seed: int = SEED):
         self.walk_forward_step = walk_forward_step
+        self.seed = seed
         self.model: RandomForestRegressor | None = None
         self.best_params_ = None
 
     def fit(self, X_train: pd.DataFrame, y_train: pd.Series) -> "RandomForestModel":
         folds = walk_forward_folds(X_train.index, step=self.walk_forward_step)
         search = RandomizedSearchCV(
-            estimator=RandomForestRegressor(random_state=SEED, n_jobs=-1),
+            estimator=RandomForestRegressor(random_state=self.seed, n_jobs=-1),
             param_distributions=PARAM_GRID,
             n_iter=SEARCH_BUDGET,
             cv=folds,
             scoring="neg_root_mean_squared_error",
-            random_state=SEED,
+            random_state=self.seed,
         )
         search.fit(X_train, y_train)
         self.model = search.best_estimator_

@@ -1,0 +1,48 @@
+{
+  "dataset": "finance",
+  "model": "neural_net",
+  "experiment": "baseline",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2005-04-05/2022-12-30",
+  "test_period": "2023-01-03/2026-08-28",
+  "rmse": 0.004248567906387854,
+  "mae": 0.002687598877024042,
+  "mape": null,
+  "r2": 0.2795543695634485,
+  "coverage_80": 0.7808069792802618,
+  "coverage_95": 0.9803707742639041,
+  "dm_test_vs": {
+    "naive": {
+      "method": "dm",
+      "stat": 4.422398909199533,
+      "p_value": 9.76110237638217e-06
+    },
+    "ols": {
+      "method": "dm",
+      "stat": -16.385262642748184,
+      "p_value": 0.0
+    },
+    "ridge": {
+      "method": "dm",
+      "stat": 1.3244059050730026,
+      "p_value": 0.18536827449478466
+    },
+    "lasso": {
+      "method": "dm",
+      "stat": 0.45921171499671354,
+      "p_value": 0.6460821387084963
+    },
+    "random_forest": {
+      "method": "dm",
+      "stat": 1.2067787402067625,
+      "p_value": 0.22751736559749647
+    },
+    "xgboost": {
+      "method": "dm",
+      "stat": -1.5933756904257372,
+      "p_value": 0.11107593583924436
+    }
+  },
+  "run_timestamp": "2026-09-06T13:38:21Z"
+}

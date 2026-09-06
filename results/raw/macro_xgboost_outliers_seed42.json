@@ -1,0 +1,17 @@
+{
+  "dataset": "macro",
+  "model": "xgboost",
+  "experiment": "outliers",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "1992-01-01/2020-12-01",
+  "test_period": "2021-01-01/2026-08-01",
+  "rmse": 0.028519799385930973,
+  "mae": 0.01929771035156024,
+  "mape": 0.3364960541226134,
+  "r2": -0.938100331728833,
+  "coverage_80": 0.5735294117647058,
+  "coverage_95": 0.7058823529411765,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T13:58:41Z"
+}

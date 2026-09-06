@@ -1,0 +1,17 @@
+{
+  "dataset": "macro",
+  "model": "random_forest",
+  "experiment": "missing_data_25",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "1992-01-01/2020-12-01",
+  "test_period": "2021-01-01/2026-08-01",
+  "rmse": 0.02328840546382088,
+  "mae": 0.015630698815507927,
+  "mape": 0.2749741562058832,
+  "r2": -0.2922984723490012,
+  "coverage_80": 0.5735294117647058,
+  "coverage_95": 0.6617647058823529,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T13:58:12Z"
+}

@@ -1,0 +1,17 @@
+{
+  "dataset": "finance",
+  "model": "ridge",
+  "experiment": "small_data",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2020-12-31/2022-12-30",
+  "test_period": "2023-01-03/2026-08-28",
+  "rmse": 0.004403128185649744,
+  "mae": 0.0027876423008472238,
+  "mape": null,
+  "r2": 0.22618215383543072,
+  "coverage_80": 0.8833151581243184,
+  "coverage_95": 0.9672846237731734,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T13:38:23Z"
+}

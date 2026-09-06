@@ -1,0 +1,17 @@
+{
+  "dataset": "finance",
+  "model": "lasso",
+  "experiment": "distribution_shift",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2005-04-05/2019-12-31",
+  "test_period": "2020-01-02/2021-12-31",
+  "rmse": 0.008774745420554713,
+  "mae": 0.0054780404097875225,
+  "mape": null,
+  "r2": 0.5020840439760534,
+  "coverage_80": 0.7168316831683168,
+  "coverage_95": 0.897029702970297,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T13:49:41Z"
+}

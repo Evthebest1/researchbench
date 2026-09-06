@@ -1,0 +1,17 @@
+{
+  "dataset": "macro",
+  "model": "neural_net",
+  "experiment": "seed_check",
+  "seed": 123,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "1992-01-01/2020-12-01",
+  "test_period": "2021-01-01/2026-08-01",
+  "rmse": 0.010082585257975481,
+  "mae": 0.007970440413732856,
+  "mape": 0.18386365798820462,
+  "r2": 0.757770446032154,
+  "coverage_80": 0.7205882352941176,
+  "coverage_95": 0.9117647058823529,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T14:20:48Z"
+}

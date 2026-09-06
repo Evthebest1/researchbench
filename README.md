@@ -25,8 +25,10 @@ cp .env.example .env
 - **Kaggle** (energy dataset, required — this is the default source, despite
   no key being needed for finance/macro): create a free account at
   [kaggle.com](https://kaggle.com), then go to *Settings -> API -> Create
-  New Token* to download `kaggle.json`. Set `KAGGLE_USERNAME` and
-  `KAGGLE_KEY` from its contents.
+  New Token*. Kaggle now issues a single API token (`KGAT_...`) — set
+  `KAGGLE_API_TOKEN`. (Older accounts with a `kaggle.json` containing
+  separate `username`/`key` fields can set `KAGGLE_USERNAME`/`KAGGLE_KEY`
+  instead.)
 - **EIA** (optional): only needed if you switch the energy pipeline to the
   live EIA API instead of the default Kaggle CSV. Register at
   [eia.gov/opendata](https://www.eia.gov/opendata) for an instant free key.
@@ -41,7 +43,7 @@ Each dataset goes through `download -> clean -> features`, producing
 ```bash
 python -m src.data.pipeline finance   # no credentials needed
 python -m src.data.pipeline macro     # needs FRED_API_KEY
-python -m src.data.pipeline energy    # needs KAGGLE_USERNAME / KAGGLE_KEY
+python -m src.data.pipeline energy    # needs KAGGLE_API_TOKEN
 python -m src.data.pipeline all
 ```
 
@@ -55,10 +57,8 @@ Filled in from real pipeline output, not hand-typed (SPEC.md §2.5):
 | Dataset | Frequency | Period | N obs | N features | Target |
 |---|---|---|---|---|---|
 | Finance | Daily | 2005-04-05 to present | 5385 | 11 | 5-day forward realized volatility |
-| Macro | Monthly | TBD | TBD | 10 | Next-month YoY CPI |
-| Energy | Daily | TBD | TBD | 12 | Next-day demand (MWh) |
-
-Macro and energy rows are pending FRED/Kaggle credentials (see above).
+| Macro | Monthly | 1992-01 to 2026-08 | 416 | 11 | Next-month YoY CPI |
+| Energy | Daily | 2002-01-08 to 2018-08-01 | 6050 | 13 | Next-day demand (MWh) |
 
 ## Baseline models (Phase 2)
 

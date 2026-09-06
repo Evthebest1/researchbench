@@ -16,6 +16,11 @@ processed_path: data/processed/macro.csv
 # much lower monthly frequency and shorter total series.
 walk_forward_step_years: 5
 
+# Small-data robustness experiment (SPEC.md §7): reduced recent training
+# window to observe degradation. Matches the walk-forward step -- macro's
+# much shorter total series makes anything smaller too little to fit on.
+small_data_years: 5
+
 # target = next month's YoY CPI inflation rate
 target:
   name: cpi_yoy_next_month

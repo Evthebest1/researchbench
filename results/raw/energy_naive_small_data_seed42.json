@@ -1,0 +1,17 @@
+{
+  "dataset": "energy",
+  "model": "naive",
+  "experiment": "small_data",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2014-01-01/2015-12-31",
+  "test_period": "2016-01-01/2018-08-01",
+  "rmse": 58666.03521877249,
+  "mae": 44716.02754237288,
+  "mape": 0.059672830968913695,
+  "r2": 0.738430053111128,
+  "coverage_80": 0.8379237288135594,
+  "coverage_95": 0.9576271186440678,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T14:06:15Z"
+}

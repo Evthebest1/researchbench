@@ -1,0 +1,17 @@
+{
+  "dataset": "macro",
+  "model": "naive",
+  "experiment": "missing_data_10",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "1992-01-01/2020-12-01",
+  "test_period": "2021-01-01/2026-08-01",
+  "rmse": 0.03020834668115271,
+  "mae": 0.02299699084190601,
+  "mape": 0.5074888349582338,
+  "r2": -1.174388972488173,
+  "coverage_80": 0.5441176470588235,
+  "coverage_95": 0.5882352941176471,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T13:57:20Z"
+}

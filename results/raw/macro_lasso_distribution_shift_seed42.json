@@ -1,0 +1,17 @@
+{
+  "dataset": "macro",
+  "model": "lasso",
+  "experiment": "distribution_shift",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "1992-01-01/2020-12-01",
+  "test_period": "2021-01-01/2023-12-01",
+  "rmse": 0.04216406875327094,
+  "mae": 0.03505048409794585,
+  "mape": 0.5340579569744279,
+  "r2": -3.2134548460908654,
+  "coverage_80": 0.2777777777777778,
+  "coverage_95": 0.3055555555555556,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T13:58:56Z"
+}

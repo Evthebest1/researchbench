@@ -1,0 +1,48 @@
+{
+  "dataset": "finance",
+  "model": "lasso",
+  "experiment": "baseline",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2005-04-05/2022-12-30",
+  "test_period": "2023-01-03/2026-08-28",
+  "rmse": 0.004213721141545027,
+  "mae": 0.002656393001685144,
+  "mape": null,
+  "r2": 0.2913240969452957,
+  "coverage_80": 0.9520174482006543,
+  "coverage_95": 0.9847328244274809,
+  "dm_test_vs": {
+    "naive": {
+      "method": "dm",
+      "stat": 3.9588535068650335,
+      "p_value": 7.531040969555036e-05
+    },
+    "ols": {
+      "method": "dm",
+      "stat": -16.142114293760045,
+      "p_value": 0.0
+    },
+    "ridge": {
+      "method": "dm",
+      "stat": 1.1408553411857416,
+      "p_value": 0.25393012638400947
+    },
+    "random_forest": {
+      "method": "dm",
+      "stat": 0.7303083446613495,
+      "p_value": 0.46520172865501275
+    },
+    "xgboost": {
+      "method": "dm",
+      "stat": -1.6893445198925434,
+      "p_value": 0.09115342637171042
+    },
+    "neural_net": {
+      "method": "dm",
+      "stat": -0.45921171499671354,
+      "p_value": 0.6460821387084963
+    }
+  },
+  "run_timestamp": "2026-09-06T13:38:01Z"
+}

@@ -1,0 +1,17 @@
+{
+  "dataset": "finance",
+  "model": "random_forest",
+  "experiment": "small_data",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2020-12-31/2022-12-30",
+  "test_period": "2023-01-03/2026-08-28",
+  "rmse": 0.004342763172299262,
+  "mae": 0.002722911117608245,
+  "mape": null,
+  "r2": 0.24725413952291897,
+  "coverage_80": 0.8800436205016358,
+  "coverage_95": 0.9705561613958561,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T13:38:39Z"
+}

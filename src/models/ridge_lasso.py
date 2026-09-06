@@ -23,8 +23,9 @@ class _TunedLinearModel:
     estimator_cls = None
     alpha_grid: list[float] = []
 
-    def __init__(self, walk_forward_step: pd.DateOffset):
+    def __init__(self, walk_forward_step: pd.DateOffset, seed: int = SEED):
         self.walk_forward_step = walk_forward_step
+        self.seed = seed
         self.model = None
         self.best_params_ = None
         self.residual_std_ = None
@@ -37,7 +38,7 @@ class _TunedLinearModel:
             n_iter=min(SEARCH_BUDGET, len(self.alpha_grid)),
             cv=folds,
             scoring="neg_root_mean_squared_error",
-            random_state=SEED,
+            random_state=self.seed,
         )
         search.fit(X_train, y_train)
         self.model = search.best_estimator_

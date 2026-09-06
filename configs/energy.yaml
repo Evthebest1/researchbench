@@ -9,6 +9,10 @@ processed_path: data/processed/energy.csv
 # Walk-forward validation (SPEC.md §4): annual increments for daily data.
 walk_forward_step_years: 1
 
+# Small-data robustness experiment (SPEC.md §7): reduced recent training
+# window to observe degradation.
+small_data_years: 2
+
 # target = next-day total demand (MWh)
 target:
   name: demand_next_day

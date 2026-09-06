@@ -68,8 +68,8 @@ def _pinball_loss(preds: torch.Tensor, target: torch.Tensor) -> torch.Tensor:
     return torch.maximum(_ALPHAS_TENSOR * errors, (_ALPHAS_TENSOR - 1) * errors).mean()
 
 
-def _train(X_tr, y_tr, X_val, y_val, lr: float, dropout: float, max_epochs: int) -> tuple[_QuantileMLP, float]:
-    torch.manual_seed(SEED)
+def _train(X_tr, y_tr, X_val, y_val, lr: float, dropout: float, max_epochs: int, seed: int) -> tuple[_QuantileMLP, float]:
+    torch.manual_seed(seed)
     model = _QuantileMLP(X_tr.shape[1], dropout)
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
 
@@ -107,8 +107,9 @@ def _tail_split(n: int, val_frac: float = 0.15) -> int:
 
 
 class NeuralNetworkModel:
-    def __init__(self, walk_forward_step: pd.DateOffset):
+    def __init__(self, walk_forward_step: pd.DateOffset, seed: int = SEED):
         self.walk_forward_step = walk_forward_step
+        self.seed = seed
         self.model: _QuantileMLP | None = None
         self.best_params_ = None
         self._x_scaler = StandardScaler()
@@ -130,7 +131,7 @@ class NeuralNetworkModel:
                     X_val = torch.tensor(xs.transform(X_arr[val_idx]), dtype=torch.float32)
                     y_val = torch.tensor(ys.transform(y_arr[val_idx]).ravel(), dtype=torch.float32)
 
-                    _, val_loss = _train(X_tr, y_tr, X_val, y_val, lr, dropout, SEARCH_MAX_EPOCHS)
+                    _, val_loss = _train(X_tr, y_tr, X_val, y_val, lr, dropout, SEARCH_MAX_EPOCHS, self.seed)
                     fold_scores.append(val_loss)
 
                 mean_score = float(np.mean(fold_scores)) if fold_scores else float("inf")
@@ -149,7 +150,7 @@ class NeuralNetworkModel:
 
         self.model, _ = _train(
             X_tr, y_tr, X_val, y_val,
-            best_combo["learning_rate"], best_combo["dropout"], FINAL_MAX_EPOCHS,
+            best_combo["learning_rate"], best_combo["dropout"], FINAL_MAX_EPOCHS, self.seed,
         )
         return self
 

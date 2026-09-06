@@ -1,0 +1,48 @@
+{
+  "dataset": "energy",
+  "model": "ols",
+  "experiment": "baseline",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2002-01-08/2015-12-31",
+  "test_period": "2016-01-01/2018-08-01",
+  "rmse": 74381.05972803423,
+  "mae": 56671.68497475357,
+  "mape": 0.0750897418117377,
+  "r2": 0.5795260544579319,
+  "coverage_80": 0.7595338983050848,
+  "coverage_95": 0.9194915254237288,
+  "dm_test_vs": {
+    "naive": {
+      "method": "dm",
+      "stat": 6.954156109768598,
+      "p_value": 3.546718474467525e-12
+    },
+    "ridge": {
+      "method": "dm",
+      "stat": 5.493546340058252,
+      "p_value": 3.939416748366398e-08
+    },
+    "lasso": {
+      "method": "dm",
+      "stat": 4.81234598473214,
+      "p_value": 1.4916882060678205e-06
+    },
+    "random_forest": {
+      "method": "dm",
+      "stat": 2.544058790380228,
+      "p_value": 0.010957264077737339
+    },
+    "xgboost": {
+      "method": "dm",
+      "stat": 5.204675100694498,
+      "p_value": 1.9433630793486145e-07
+    },
+    "neural_net": {
+      "method": "dm",
+      "stat": 4.586832456435451,
+      "p_value": 4.5002153656881205e-06
+    }
+  },
+  "run_timestamp": "2026-09-06T14:06:10Z"
+}

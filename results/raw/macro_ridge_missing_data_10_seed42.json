@@ -1,0 +1,17 @@
+{
+  "dataset": "macro",
+  "model": "ridge",
+  "experiment": "missing_data_10",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "1992-01-01/2020-12-01",
+  "test_period": "2021-01-01/2026-08-01",
+  "rmse": 0.011102735123105603,
+  "mae": 0.008104156468814615,
+  "mape": 0.16760303967586943,
+  "r2": 0.7062733978479789,
+  "coverage_80": 0.6176470588235294,
+  "coverage_95": 0.7205882352941176,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T13:57:21Z"
+}

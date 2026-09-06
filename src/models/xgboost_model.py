@@ -29,8 +29,9 @@ PARAM_GRID = {
 
 
 class XGBoostModel:
-    def __init__(self, walk_forward_step: pd.DateOffset):
+    def __init__(self, walk_forward_step: pd.DateOffset, seed: int = SEED):
         self.walk_forward_step = walk_forward_step
+        self.seed = seed
         self.model: XGBRegressor | None = None
         self.best_params_ = None
         self._quantile_models: dict[float, XGBRegressor] = {}
@@ -38,12 +39,12 @@ class XGBoostModel:
     def fit(self, X_train: pd.DataFrame, y_train: pd.Series) -> "XGBoostModel":
         folds = walk_forward_folds(X_train.index, step=self.walk_forward_step)
         search = RandomizedSearchCV(
-            estimator=XGBRegressor(random_state=SEED, n_jobs=-1),
+            estimator=XGBRegressor(random_state=self.seed, n_jobs=-1),
             param_distributions=PARAM_GRID,
             n_iter=SEARCH_BUDGET,
             cv=folds,
             scoring="neg_root_mean_squared_error",
-            random_state=SEED,
+            random_state=self.seed,
         )
         search.fit(X_train, y_train)
         self.model = search.best_estimator_
@@ -60,7 +61,7 @@ class XGBoostModel:
             model = XGBRegressor(
                 objective="reg:quantileerror",
                 quantile_alpha=alpha,
-                random_state=SEED,
+                random_state=self.seed,
                 n_jobs=-1,
                 **self.best_params_,
             )

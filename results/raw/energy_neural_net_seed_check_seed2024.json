@@ -1,0 +1,17 @@
+{
+  "dataset": "energy",
+  "model": "neural_net",
+  "experiment": "seed_check",
+  "seed": 2024,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2002-01-08/2015-12-31",
+  "test_period": "2016-01-01/2018-08-01",
+  "rmse": 68431.87430744783,
+  "mae": 51606.73758942749,
+  "mape": 0.06779923809122029,
+  "r2": 0.6440973371404661,
+  "coverage_80": 0.6684322033898306,
+  "coverage_95": 0.8951271186440678,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T15:45:56Z"
+}

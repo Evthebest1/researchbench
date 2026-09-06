@@ -37,6 +37,39 @@ def final_test_split(
     return min(candidates, key=lambda bf: abs(bf[1] - target))
 
 
+def distribution_shift_split(dataset: str, index: pd.DatetimeIndex) -> tuple[pd.Timestamp, pd.Timestamp]:
+    """The dedicated distribution-shift split (SPEC.md §4) -- a fixed,
+    deliberately chosen regime-change window, separate from the walk-forward
+    folds and from `final_test_split`. Returns (test_start, test_end);
+    everything before test_start is train, [test_start, test_end) is test.
+
+    Finance and macro get spec-mandated exact dates (the 2020 COVID shock,
+    the post-pandemic inflation surge).
+
+    Energy's window was picked by inspecting the real pulled PJME demand
+    series (2002-01 to 2018-08, SPEC.md §4): unlike finance/macro, this
+    series predates COVID and shows no comparably sharp regime break --
+    annual mean/std and daily-%-change volatility are nearly flat
+    throughout (mean ~776k in 2002-2013 vs. ~748k in the final 2016-2018
+    holdout, a mild secular decline, not a shock). Absent a sharper
+    candidate, the window used is the block between the ~70%-of-series
+    training mark and `final_test_split`'s untouched holdout boundary
+    (2014-01-01 to 2016-01-01) -- the largest available "most recent,
+    not otherwise used" slice per SPEC.md's wording, distinct from both
+    the walk-forward-trained region and the final baseline test set. The
+    absence of a sharp shift here is itself a real, stated finding
+    (contrast with finance/macro in the paper's Discussion), not a
+    fabricated one.
+    """
+    if dataset == "finance":
+        return pd.Timestamp("2020-01-01"), pd.Timestamp("2022-01-01")
+    if dataset == "macro":
+        return pd.Timestamp("2021-01-01"), pd.Timestamp("2024-01-01")
+    if dataset == "energy":
+        return pd.Timestamp("2014-01-01"), pd.Timestamp("2016-01-01")
+    raise ValueError(f"unknown dataset: {dataset}")
+
+
 def walk_forward_folds(
     index: pd.DatetimeIndex, step: pd.DateOffset, min_train_frac: float = 0.5
 ) -> list[tuple[np.ndarray, np.ndarray]]:

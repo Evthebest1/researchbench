@@ -1,0 +1,17 @@
+{
+  "dataset": "energy",
+  "model": "lasso",
+  "experiment": "feature_noise",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2002-01-08/2015-12-31",
+  "test_period": "2016-01-01/2018-08-01",
+  "rmse": 112765.59318402561,
+  "mae": 88454.21321610425,
+  "mape": 0.11939608494455367,
+  "r2": 0.033576271662006496,
+  "coverage_80": 0.5455508474576272,
+  "coverage_95": 0.7277542372881356,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T14:06:18Z"
+}

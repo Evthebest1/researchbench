@@ -1,0 +1,17 @@
+{
+  "dataset": "energy",
+  "model": "ridge",
+  "experiment": "feature_noise",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2002-01-08/2015-12-31",
+  "test_period": "2016-01-01/2018-08-01",
+  "rmse": 109239.57287408464,
+  "mae": 85839.35156554243,
+  "mape": 0.1158565347045716,
+  "r2": 0.0930687768394266,
+  "coverage_80": 0.5677966101694916,
+  "coverage_95": 0.7415254237288136,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T14:06:16Z"
+}

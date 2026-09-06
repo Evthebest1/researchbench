@@ -1,0 +1,17 @@
+{
+  "dataset": "finance",
+  "model": "xgboost",
+  "experiment": "seed_check",
+  "seed": 123,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2005-04-05/2022-12-30",
+  "test_period": "2023-01-03/2026-08-28",
+  "rmse": 0.004388756336372274,
+  "mae": 0.002815733646440623,
+  "mape": null,
+  "r2": 0.23122540633607935,
+  "coverage_80": 0.8974918211559433,
+  "coverage_95": 0.9825517993456925,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T14:36:31Z"
+}

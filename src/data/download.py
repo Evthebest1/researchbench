@@ -64,11 +64,15 @@ def download_macro(cfg: dict) -> pd.DataFrame:
 
 
 def download_energy(cfg: dict) -> pd.DataFrame:
-    if not (os.environ.get("KAGGLE_USERNAME") and os.environ.get("KAGGLE_KEY")):
+    # kagglehub accepts either the current single-token auth (KAGGLE_API_TOKEN)
+    # or the legacy username/key pair from kaggle.json -- support both since
+    # Kaggle now issues the former for new tokens.
+    has_token = bool(os.environ.get("KAGGLE_API_TOKEN"))
+    has_legacy = bool(os.environ.get("KAGGLE_USERNAME") and os.environ.get("KAGGLE_KEY"))
+    if not (has_token or has_legacy):
         raise RuntimeError(
-            "KAGGLE_USERNAME/KAGGLE_KEY not set. Copy .env.example to .env "
-            "and add your free Kaggle API credentials (see README for setup "
-            "instructions)."
+            "No Kaggle credentials set. Copy .env.example to .env and add "
+            "your free Kaggle API token (see README for setup instructions)."
         )
     import kagglehub
 

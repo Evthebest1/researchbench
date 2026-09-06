@@ -4,8 +4,9 @@ final-test-boundary logic is exactly the kind of branching worth a
 runnable check.
 """
 import pandas as pd
+import pytest
 
-from src.data.splits import final_test_split, walk_forward_folds
+from src.data.splits import distribution_shift_split, final_test_split, walk_forward_folds
 
 
 def test_final_test_split_lands_in_target_band_for_long_series():
@@ -60,3 +61,20 @@ def test_walk_forward_folds_first_window_is_roughly_half():
 def test_walk_forward_folds_empty_for_single_point_series():
     index = pd.date_range("2020-01-01", periods=1, freq="D")
     assert walk_forward_folds(index, step=pd.DateOffset(years=1)) == []
+
+
+@pytest.mark.parametrize(
+    "dataset,expected",
+    [
+        ("finance", (pd.Timestamp("2020-01-01"), pd.Timestamp("2022-01-01"))),
+        ("macro", (pd.Timestamp("2021-01-01"), pd.Timestamp("2024-01-01"))),
+        ("energy", (pd.Timestamp("2014-01-01"), pd.Timestamp("2016-01-01"))),
+    ],
+)
+def test_distribution_shift_split_matches_spec_mandated_windows(dataset, expected):
+    assert distribution_shift_split(dataset, pd.date_range("2000-01-01", "2025-01-01")) == expected
+
+
+def test_distribution_shift_split_rejects_unknown_dataset():
+    with pytest.raises(ValueError):
+        distribution_shift_split("nonsense", pd.date_range("2000-01-01", "2025-01-01"))

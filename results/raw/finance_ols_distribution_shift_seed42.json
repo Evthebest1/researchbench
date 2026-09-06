@@ -1,0 +1,17 @@
+{
+  "dataset": "finance",
+  "model": "ols",
+  "experiment": "distribution_shift",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2005-04-05/2019-12-31",
+  "test_period": "2020-01-02/2021-12-31",
+  "rmse": 0.011531494632798544,
+  "mae": 0.007166222075887115,
+  "mape": null,
+  "r2": 0.1400797113892145,
+  "coverage_80": 0.7188118811881188,
+  "coverage_95": 0.9148514851485149,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T13:49:39Z"
+}

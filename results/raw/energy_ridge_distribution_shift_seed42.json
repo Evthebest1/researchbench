@@ -1,0 +1,17 @@
+{
+  "dataset": "energy",
+  "model": "ridge",
+  "experiment": "distribution_shift",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2002-01-08/2013-12-31",
+  "test_period": "2014-01-01/2015-12-31",
+  "rmse": 66023.1704704263,
+  "mae": 50551.725541871645,
+  "mape": 0.06544057836740853,
+  "r2": 0.6562154903818738,
+  "coverage_80": 0.7945205479452054,
+  "coverage_95": 0.9246575342465754,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T14:12:57Z"
+}

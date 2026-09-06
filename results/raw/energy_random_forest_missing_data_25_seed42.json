@@ -1,0 +1,17 @@
+{
+  "dataset": "energy",
+  "model": "random_forest",
+  "experiment": "missing_data_25",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2002-01-08/2015-12-31",
+  "test_period": "2016-01-01/2018-08-01",
+  "rmse": 79155.45811813665,
+  "mae": 61246.66791313559,
+  "mape": 0.08047418363223302,
+  "r2": 0.5238145728062198,
+  "coverage_80": 0.7065677966101694,
+  "coverage_95": 0.9036016949152542,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T14:08:41Z"
+}

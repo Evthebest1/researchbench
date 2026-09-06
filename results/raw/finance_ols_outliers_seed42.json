@@ -1,0 +1,17 @@
+{
+  "dataset": "finance",
+  "model": "ols",
+  "experiment": "outliers",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2005-04-05/2022-12-30",
+  "test_period": "2023-01-03/2026-08-28",
+  "rmse": 0.007141605556924789,
+  "mae": 0.005667303271452252,
+  "mape": null,
+  "r2": -1.0356719985713672,
+  "coverage_80": 0.9934569247546347,
+  "coverage_95": 0.9945474372955289,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T13:38:23Z"
+}

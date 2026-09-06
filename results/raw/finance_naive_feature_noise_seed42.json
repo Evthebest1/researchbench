@@ -1,0 +1,17 @@
+{
+  "dataset": "finance",
+  "model": "naive",
+  "experiment": "feature_noise",
+  "seed": 42,
+  "git_commit": "7857a7ecc86170fa00124f0a4cfcdf113c0f0de7",
+  "train_period": "2005-04-05/2022-12-30",
+  "test_period": "2023-01-03/2026-08-28",
+  "rmse": 0.0025516673019237526,
+  "mae": 0.0014264957049321867,
+  "mape": null,
+  "r2": 0.7401251927138436,
+  "coverage_80": 0.920392584514722,
+  "coverage_95": 0.9716466739367503,
+  "dm_test_vs": {},
+  "run_timestamp": "2026-09-06T13:38:22Z"
+}
